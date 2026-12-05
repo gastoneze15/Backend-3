@@ -1386,8 +1386,6 @@ Si la API ya está detenida, omitir el primer comando. No eliminar los volúmene
 
 Los volúmenes sobreviven a la eliminación del contenedor. Los logs tienen rotación de 10 MB y retención de 14 días. Los archivos asociados se conservan; ante fallos de asociación se intenta limpieza compensatoria. No existe todavía una política automática de eliminación de archivos huérfanos o por baja de usuarios. Deben establecerse cuotas, copias de seguridad y políticas de conservación antes de un despliegue real.
 
-### Verificación del Módulo 8
-
 
 ### Verificación del Módulo 8
 
