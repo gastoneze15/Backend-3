@@ -1,11 +1,52 @@
-
 paths:
   /api/deliveries:
     get:
       tags:
         - Deliveries
-      summary: Obtener todas las entregas
-      description: Devuelve las entregas registradas en MongoDB, incluyendo los pedidos y los repartidores asociados.
+      summary: Obtener entregas con paginación
+      description: |
+        Devuelve una lista paginada de entregas registradas en MongoDB,
+        incluyendo los pedidos y repartidores asociados.
+
+        Permite filtrar las entregas por estado.
+        Por defecto devuelve 10 registros por página.
+        El límite máximo permitido es de 100 registros.
+
+      parameters:
+        - in: query
+          name: page
+          required: false
+          description: Número de página solicitada.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          example: 1
+
+        - in: query
+          name: limit
+          required: false
+          description: Cantidad de entregas por página.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+          example: 10
+
+        - in: query
+          name: status
+          required: false
+          description: Filtrar entregas por estado.
+          schema:
+            type: string
+            enum:
+              - pending
+              - assigned
+              - in_transit
+              - delivered
+          example: pending
+
       responses:
         '200':
           description: Entregas obtenidas correctamente.
@@ -13,6 +54,10 @@ paths:
             application/json:
               schema:
                 type: object
+                required:
+                  - status
+                  - payload
+                  - pagination
                 properties:
                   status:
                     type: string
@@ -21,13 +66,26 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/Delivery'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+        '400':
+          description: Parámetros de paginación o estado inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: error
+                code: INVALID_DATA
+                message: Los datos proporcionados no son válidos
+
         '500':
           description: Error interno del servidor.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-
   /api/deliveries/{id}:
     get:
       tags:

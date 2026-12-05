@@ -1,4 +1,3 @@
-
 import CustomError from '../errors/CustomError.js';
 import {
     ERROR_CODES,
@@ -7,6 +6,10 @@ import {
 import logger from '../config/logger.config.js';
 
 export const errorHandler = (err, req, res, next) => {
+
+    if (res.headersSent) {
+        return next(err);
+    }
 
     let code = ERROR_CODES.INTERNAL_ERROR;
     let statusCode = 500;
@@ -19,6 +22,12 @@ export const errorHandler = (err, req, res, next) => {
         statusCode = err.statusCode;
         message = err.message;
         details = err.details;
+
+    } else if (err.type === 'entity.too.large') {
+
+        code = ERROR_CODES.PAYLOAD_TOO_LARGE;
+        statusCode = 413;
+        message = ERROR_DICTIONARY[code].message;
 
     } else if (
         err instanceof SyntaxError &&
@@ -50,17 +59,13 @@ export const errorHandler = (err, req, res, next) => {
 
     }
 
-    const safeErrorMessage =
-        err.type === 'entity.parse.failed'
-            ? 'JSON inválido en el cuerpo de la solicitud'
-            : err.message;
-
+    // Evitar registrar cuerpos de solicitudes o datos sensibles
     const logMessage =
-        `${req.method} ${req.originalUrl} | ${code} | ${safeErrorMessage}`;
+        `${req.method} ${req.path} | ${code} | ${message}`;
 
     if (statusCode >= 500) {
 
-        logger.error(logMessage, { stack: err.stack });
+        logger.error(logMessage);
 
     } else {
 

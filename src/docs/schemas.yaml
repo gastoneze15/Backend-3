@@ -364,3 +364,76 @@ components:
         updatedAt:
           type: string
           format: date-time
+
+    Pagination:
+      type: object
+      description: Metadatos de paginación de los resultados.
+      required:
+        - total
+        - page
+        - limit
+        - totalPages
+        - hasNextPage
+        - hasPrevPage
+      properties:
+        total:
+          type: integer
+          minimum: 0
+          description: Cantidad total de registros que coinciden con los filtros.
+          example: 25
+        page:
+          type: integer
+          minimum: 1
+          description: Página solicitada.
+          example: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: Cantidad máxima de registros por página.
+          example: 10
+        totalPages:
+          type: integer
+          minimum: 0
+          description: Cantidad total de páginas disponibles.
+          example: 3
+        hasNextPage:
+          type: boolean
+          description: Indica si existe una página siguiente.
+          example: true
+        hasPrevPage:
+          type: boolean
+          description: Indica si existe una página anterior.
+          example: false
+
+    HealthResponse:
+      type: object
+      description: Estado operativo de la API sin información sensible.
+      required:
+        - status
+        - environment
+        - uptime
+        - timestamp
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+          example: "ok"
+        environment:
+          type: string
+          enum:
+            - development
+            - test
+            - production
+          example: "production"
+        uptime:
+          type: integer
+          minimum: 0
+          description: Tiempo de ejecución del proceso en segundos.
+          example: 3600
+        timestamp:
+          type: string
+          format: date-time
+          description: Fecha y hora de la consulta.
+          example: "2026-12-05T03:00:00.000Z"

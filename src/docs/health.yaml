@@ -1,0 +1,29 @@
+paths:
+  /api/health:
+    get:
+      tags:
+        - Health
+      summary: Consultar el estado operativo de la API
+      description: |
+        Permite comprobar que el proceso de la API está funcionando.
+
+        Devuelve el entorno de ejecución, el tiempo de actividad
+        en segundos y la fecha y hora de la consulta.
+
+        No expone credenciales, variables sensibles ni información
+        privada de la configuración.
+
+        No realiza una comprobación activa de la conexión a MongoDB.
+
+      responses:
+        '200':
+          description: La API está funcionando correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                status: ok
+                environment: production
+                uptime: 3600
+                timestamp: "2026-12-05T03:00:00.000Z"

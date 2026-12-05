@@ -1,4 +1,3 @@
-
 import swaggerJSDoc from 'swagger-jsdoc';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const swaggerOptions = {
+    failOnErrors: true,
     definition: {
         openapi: '3.0.3',
         info: {
@@ -26,34 +26,48 @@ const swaggerOptions = {
                 'Los archivos se almacenan físicamente en carpetas organizadas ' +
                 'y sus metadatos se registran en MongoDB. ' +
                 'Se aplican validaciones de formato, tamaño, tipo de documento ' +
-                'y existencia de las entidades asociadas.'
+                'y existencia de las entidades asociadas. ' +
+                'Los listados de usuarios, pedidos y entregas incluyen ' +
+                'paginación, límites de resultados y filtros. ' +
+                'La API cuenta con configuración diferenciada para los entornos ' +
+                'development, test y production, validación de variables de entorno, ' +
+                'límites de solicitudes y un endpoint de Health Check. ' +
+                'Los endpoints de mocks y diagnóstico de logging están ' +
+                'restringidos en producción. ' +
+                'La disponibilidad de Swagger se configura mediante SWAGGER_ENABLED. ' +
+                'La aplicación puede ejecutarse mediante Docker, utilizando ' +
+                'variables de entorno externas y volúmenes persistentes.'
         },
         servers: [
             {
-                url: 'http://localhost:8080',
-                description: 'Servidor local de desarrollo'
+                url: '/',
+                description: 'Servidor actual de ShipNow API'
             }
         ],
         tags: [
             {
+                name: 'Health',
+                description: 'Estado operativo de la API'
+            },
+            {
                 name: 'Users',
-                description: 'Gestión de usuarios, documentos y licencias de conducir'
+                description: 'Gestión de usuarios, paginación, documentos y licencias de conducir'
             },
             {
                 name: 'Orders',
-                description: 'Gestión de pedidos'
+                description: 'Gestión de pedidos, paginación y filtros por estado'
             },
             {
                 name: 'Deliveries',
-                description: 'Gestión de entregas y carga de comprobantes'
+                description: 'Gestión de entregas, paginación y carga de comprobantes'
             },
             {
                 name: 'Mocks',
-                description: 'Generación de datos de prueba'
+                description: 'Generación de datos de prueba en desarrollo y testing'
             },
             {
                 name: 'Logger',
-                description: 'Pruebas del sistema de logging'
+                description: 'Diagnóstico del sistema de logging en desarrollo y testing'
             }
         ]
     },

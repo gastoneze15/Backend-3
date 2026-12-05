@@ -1,4 +1,3 @@
-
 import mongoose from 'mongoose';
 
 import orderRepository from '../repositories/order.repository.js';
@@ -7,11 +6,37 @@ import User from '../models/user.model.js';
 import { ORDER_STATUS } from '../constants/index.js';
 import CustomError from '../errors/CustomError.js';
 import { ERROR_CODES } from '../errors/errorDictionary.js';
+import { getPagination, buildPagination } from '../utils/pagination.js';
 
 class OrdersService {
 
-    async findAll() {
-        return await orderRepository.findAll();
+    // Listado paginado y filtrado - Modulo 8
+    async findAll(query = {}) {
+
+        const { page, limit, skip } = getPagination(query);
+
+        const filter = {};
+
+        if (query.status !== undefined) {
+            if (!Object.values(ORDER_STATUS).includes(query.status)) {
+                throw CustomError.create(
+                    ERROR_CODES.INVALID_ORDER_STATUS
+                );
+            }
+
+            filter.status = query.status;
+        }
+
+        const { orders, total } = await orderRepository.findAll({
+            skip,
+            limit,
+            filter
+        });
+
+        return {
+            orders,
+            pagination: buildPagination(total, page, limit)
+        };
     }
 
     async findById(id) {

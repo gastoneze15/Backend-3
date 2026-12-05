@@ -14,11 +14,17 @@ describe('ShipNow API - Users', function () {
 
     before(async function () {
         await connectTestDB();
+    });
+
+    beforeEach(async function () {
+        await clearTestDB();
+    });
+
+    afterEach(async function () {
         await clearTestDB();
     });
 
     after(async function () {
-        await clearTestDB();
         await disconnectTestDB();
     });
 
@@ -63,7 +69,7 @@ describe('ShipNow API - Users', function () {
 
             expect(response.body.status).to.equal('error');
 
-            expect(response.body).to.have.property('code');
+            expect(response.body.code).to.equal('INVALID_USER_DATA');
 
             expect(response.body).to.have.property('message');
 
@@ -117,7 +123,7 @@ describe('ShipNow API - Users', function () {
 
             expect(response.body.status).to.equal('error');
 
-            expect(response.body).to.have.property('code');
+            expect(response.body.code).to.equal('USER_NOT_FOUND');
 
             expect(response.body).to.have.property('message');
 
@@ -135,7 +141,7 @@ describe('ShipNow API - Users', function () {
                 role: 'customer'
             };
 
-            
+
             const createResponse = await request(app)
                 .post('/api/users')
                 .send(newUser);
@@ -178,7 +184,7 @@ describe('ShipNow API - Users', function () {
 
             expect(response.body.status).to.equal('error');
 
-            expect(response.body).to.have.property('code');
+                expect(response.body).to.have.property('code');
 
             expect(response.body).to.have.property('message');
 
@@ -242,7 +248,7 @@ describe('ShipNow API - Users', function () {
 
             expect(response.body.status).to.equal('error');
 
-            expect(response.body).to.have.property('code');
+            expect(response.body.code).to.equal('USER_NOT_FOUND');
 
             expect(response.body).to.have.property('message');
 

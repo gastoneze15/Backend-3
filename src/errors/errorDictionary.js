@@ -19,7 +19,7 @@ export const ERROR_CODES = Object.freeze({
     MOCKS_NOT_ALLOWED: 'MOCKS_NOT_ALLOWED',
 
     LOGGER_NOT_ALLOWED: 'LOGGER_NOT_ALLOWED',
-
+    PAYLOAD_TOO_LARGE: 'PAYLOAD_TOO_LARGE',
     FILE_REQUIRED: 'FILE_REQUIRED',
     INVALID_FILE_TYPE: 'INVALID_FILE_TYPE',
     FILE_TOO_LARGE: 'FILE_TOO_LARGE',
@@ -79,6 +79,11 @@ export const ERROR_DICTIONARY = Object.freeze({
         statusCode: 400,
         message: 'El precio del producto no es válido'
     },
+
+    [ERROR_CODES.PAYLOAD_TOO_LARGE]: {
+    statusCode: 413,
+    message: 'El cuerpo de la solicitud supera el tamaño máximo permitido'
+},
 
     [ERROR_CODES.ORDER_NOT_FOUND]: {
         statusCode: 404,

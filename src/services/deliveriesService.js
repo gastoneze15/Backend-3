@@ -1,7 +1,9 @@
-
 import mongoose from 'mongoose';
 
-import { DOCUMENT_TYPES } from '../constants/index.js';
+import {
+    DOCUMENT_TYPES,
+    DELIVERY_STATUS
+} from '../constants/index.js';
 
 import deliveryRepository from '../repositories/delivery.repository.js';
 import filesService from './filesService.js';
@@ -9,11 +11,38 @@ import filesService from './filesService.js';
 import CustomError from '../errors/CustomError.js';
 import { ERROR_CODES } from '../errors/errorDictionary.js';
 import logger from '../config/logger.config.js';
+import { getPagination, buildPagination } from '../utils/pagination.js';
 
 class DeliveriesService {
 
-    async findAll() {
-        return await deliveryRepository.findAll();
+    // Listado paginado y filtrado - Modulo 8
+    async findAll(query = {}) {
+
+        const { page, limit, skip } = getPagination(query);
+
+        const filter = {};
+
+        if (query.status !== undefined) {
+            if (!Object.values(DELIVERY_STATUS).includes(query.status)) {
+                throw CustomError.create(
+                    ERROR_CODES.INVALID_DATA
+                );
+            }
+
+            filter.status = query.status;
+        }
+
+        const { deliveries, total } =
+            await deliveryRepository.findAll({
+                skip,
+                limit,
+                filter
+            });
+
+        return {
+            deliveries,
+            pagination: buildPagination(total, page, limit)
+        };
     }
 
     async findById(id) {

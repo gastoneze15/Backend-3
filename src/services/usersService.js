@@ -8,14 +8,13 @@ import {
 
 import userRepository from '../repositories/user.repository.js';
 import filesService from './filesService.js';
-
+import { getPagination, buildPagination } from '../utils/pagination.js';
 import CustomError from '../errors/CustomError.js';
 import { ERROR_CODES } from '../errors/errorDictionary.js';
 import logger from '../config/logger.config.js';
 
 class UsersService {
 
-    // Validar datos permitidos del usuario
     validateUserData(user) {
 
         if (
@@ -46,10 +45,31 @@ class UsersService {
             );
         }
     }
+// Listado paginado y filtrado de usuarios - Modulo 8
+async findAll(query = {}) {
+    const { page, limit, skip } = getPagination(query);
 
-    async findAll() {
-        return await userRepository.findAll();
+    const filter = {};
+
+    if (query.role !== undefined) {
+        if (!Object.values(USER_ROLES).includes(query.role)) {
+            throw CustomError.create(ERROR_CODES.INVALID_DATA);
+        }
+
+        filter.role = query.role;
     }
+
+    const { users, total } = await userRepository.findAll({
+        skip,
+        limit,
+        filter
+    });
+
+    return {
+        users,
+        pagination: buildPagination(total, page, limit)
+    };
+}
 
     async findById(id) {
 
@@ -131,7 +151,6 @@ class UsersService {
         return deletedUser;
     }
 
-    // Cargar documentos del usuario - Modulo 7
     async uploadDocument(id, file, documentType) {
 
         if (!mongoose.isObjectIdOrHexString(id)) {

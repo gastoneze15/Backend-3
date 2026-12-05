@@ -3,18 +3,19 @@ import usersService from '../services/usersService.js';
 
 class UsersController {
 
-    async findAll(req, res, next) {
-        try {
-            const users = await usersService.findAll();
+async findAll(req, res, next) {
+    try {
+        const { users, pagination } = await usersService.findAll(req.query);
 
-            return res.status(200).json({
-                status: 'success',
-                payload: users
-            });
-        } catch (error) {
-            next(error);
-        }
+        return res.status(200).json({
+            status: 'success',
+            payload: users,
+            pagination
+        });
+    } catch (error) {
+        next(error);
     }
+}
 
     async findById(req, res, next) {
         try {
@@ -71,7 +72,6 @@ class UsersController {
         }
     }
 
-    // Cargar documentos del usuario - Modulo 7
     async uploadDocument(req, res, next) {
         try {
 

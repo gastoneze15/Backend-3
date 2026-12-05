@@ -1,11 +1,54 @@
-
 paths:
   /api/orders:
     get:
       tags:
         - Orders
-      summary: Obtener todos los pedidos
-      description: Devuelve los pedidos registrados en MongoDB, incluyendo los datos básicos de sus clientes y las entregas asociadas.
+      summary: Obtener pedidos con paginación
+      description: |
+        Devuelve una lista paginada de pedidos registrados en MongoDB,
+        incluyendo los datos básicos de sus clientes y entregas asociadas.
+
+        Permite filtrar los pedidos por estado.
+        Por defecto devuelve 10 registros por página.
+        El límite máximo permitido es de 100 registros.
+
+      parameters:
+        - in: query
+          name: page
+          required: false
+          description: Número de página solicitada.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          example: 1
+
+        - in: query
+          name: limit
+          required: false
+          description: Cantidad de pedidos por página.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+          example: 10
+
+        - in: query
+          name: status
+          required: false
+          description: Filtrar pedidos por estado.
+          schema:
+            type: string
+            enum:
+              - created
+              - assigned
+              - picked_up
+              - in_transit
+              - delivered
+              - cancelled
+          example: created
+
       responses:
         '200':
           description: Pedidos obtenidos correctamente.
@@ -13,6 +56,10 @@ paths:
             application/json:
               schema:
                 type: object
+                required:
+                  - status
+                  - payload
+                  - pagination
                 properties:
                   status:
                     type: string
@@ -21,13 +68,35 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/Order'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+        '400':
+          description: Parámetros de paginación o estado inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalidPagination:
+                  summary: Parámetros de paginación inválidos
+                  value:
+                    status: error
+                    code: INVALID_DATA
+                    message: Los datos proporcionados no son válidos
+                invalidStatus:
+                  summary: Estado del pedido inválido
+                  value:
+                    status: error
+                    code: INVALID_ORDER_STATUS
+                    message: El estado del pedido no es válido
+
         '500':
           description: Error interno del servidor.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-
     post:
       tags:
         - Orders
@@ -95,6 +164,16 @@ paths:
                 status: error
                 code: INVALID_DATA
                 message: Los datos proporcionados no son válidos
+        '413':
+          description: El cuerpo de la solicitud supera los 100 KiB.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: error
+                code: PAYLOAD_TOO_LARGE
+                message: El cuerpo de la solicitud supera el tamaño máximo permitido
         '500':
           description: Error interno del servidor.
           content:
@@ -232,6 +311,16 @@ paths:
                 status: error
                 code: ORDER_NOT_FOUND
                 message: Pedido no encontrado
+        '413':
+          description: El cuerpo de la solicitud supera los 100 KiB.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: error
+                code: PAYLOAD_TOO_LARGE
+                message: El cuerpo de la solicitud supera el tamaño máximo permitido
         '500':
           description: Error interno del servidor.
           content:

@@ -1,11 +1,31 @@
-
 import User from '../models/user.model.js';
+import { PAGINATION } from '../constants/index.js';
 
 class UsersRepository {
 
-    async findAll() {
-        return User.find();
-    }
+// Listado paginado y filtrado de usuarios - Modulo 8
+async findAll({
+    skip = 0,
+    limit = PAGINATION.DEFAULT_LIMIT,
+    filter = {}
+} = {}) {
+
+    const [users, total] = await Promise.all([
+        User.find(filter)
+            .select('-password')
+            .sort({ _id: 1 })
+            .skip(skip)
+            .limit(limit)
+            .lean(),
+
+        User.countDocuments(filter)
+    ]);
+
+    return {
+        users,
+        total
+    };
+}
 
     async findById(id) {
         return User.findById(id);

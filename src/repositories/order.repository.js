@@ -1,13 +1,31 @@
-
 import Order from '../models/order.model.js';
+import { PAGINATION } from '../constants/index.js';
 
 class OrderRepository {
 
-    async findAll() {
-        return await Order.find()
-            .populate('customer', 'firstName lastName email')
-            .populate('delivery')
-            .lean();
+    // Listado paginado y filtrado - Modulo 8
+    async findAll({
+        skip = 0,
+        limit = PAGINATION.DEFAULT_LIMIT,
+        filter = {}
+    } = {}) {
+
+        const [orders, total] = await Promise.all([
+            Order.find(filter)
+                .sort({ _id: 1 })
+                .skip(skip)
+                .limit(limit)
+                .populate('customer', 'firstName lastName email')
+                .populate('delivery')
+                .lean(),
+
+            Order.countDocuments(filter)
+        ]);
+
+        return {
+            orders,
+            total
+        };
     }
 
     async findById(id) {

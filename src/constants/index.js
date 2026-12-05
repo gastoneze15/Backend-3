@@ -38,3 +38,9 @@ export const PRODUCT_STATUS = Object.freeze({
     AVAILABLE: 'available',
     OUT_OF_STOCK: 'out_of_stock'
 });
+
+export const PAGINATION = Object.freeze({
+    DEFAULT_PAGE: 1,
+    DEFAULT_LIMIT: 10,
+    MAX_LIMIT: 100
+});

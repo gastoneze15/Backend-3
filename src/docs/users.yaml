@@ -1,11 +1,51 @@
-
 paths:
   /api/users:
     get:
       tags:
         - Users
-      summary: Obtener todos los usuarios
-      description: Devuelve la lista de usuarios registrados.
+      summary: Obtener usuarios con paginación
+      description: |
+        Devuelve una lista paginada de usuarios registrados.
+        Permite filtrar por rol y no expone contraseñas.
+
+        Por defecto devuelve 10 registros por página.
+        El límite máximo permitido es de 100 registros.
+
+      parameters:
+        - in: query
+          name: page
+          required: false
+          description: Número de página solicitada.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          example: 1
+
+        - in: query
+          name: limit
+          required: false
+          description: Cantidad de usuarios por página.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+          example: 10
+
+        - in: query
+          name: role
+          required: false
+          description: Filtrar usuarios por rol.
+          schema:
+            type: string
+            enum:
+              - admin
+              - customer
+              - driver
+              - store
+          example: customer
+
       responses:
         '200':
           description: Usuarios obtenidos correctamente.
@@ -13,6 +53,10 @@ paths:
             application/json:
               schema:
                 type: object
+                required:
+                  - status
+                  - payload
+                  - pagination
                 properties:
                   status:
                     type: string
@@ -21,6 +65,20 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/User'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+        '400':
+          description: Parámetros de paginación o filtro inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: error
+                code: INVALID_DATA
+                message: Los datos proporcionados no son válidos
+
         '500':
           description: Error interno del servidor.
           content:
@@ -80,6 +138,16 @@ paths:
                 status: error
                 code: USER_ALREADY_EXISTS
                 message: Este email ya se encuentra registrado
+        '413':
+          description: El cuerpo de la solicitud supera los 100 KiB.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: error
+                code: PAYLOAD_TOO_LARGE
+                message: El cuerpo de la solicitud supera el tamaño máximo permitido
         '500':
           description: Error interno del servidor.
           content:
@@ -180,6 +248,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: El cuerpo de la solicitud supera los 100 KiB.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: error
+                code: PAYLOAD_TOO_LARGE
+                message: El cuerpo de la solicitud supera el tamaño máximo permitido
         '500':
           description: Error interno.
           content:
@@ -394,3 +472,4 @@ paths:
                     status: error
                     code: INTERNAL_ERROR
                     message: Error interno del servidor
+

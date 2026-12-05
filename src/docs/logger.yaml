@@ -13,9 +13,17 @@ paths:
         Es una herramienta de validación técnica y no forma
         parte de las funcionalidades de negocio de ShipNow.
 
-        Solo está disponible cuando NODE_ENV es development o test.
-        En desarrollo se muestran los seis niveles de logging.
-        En testing se aplica el nivel info.
+        Solo está disponible en los entornos development y test.
+        En production devuelve un error 403.
+
+        El nivel de logging se configura mediante la variable
+        de entorno LOG_LEVEL.
+
+        Los niveles permitidos son fatal, error, warning,
+        info, http y debug.
+
+        Por defecto se utiliza debug en development
+        e info en test y production.
 
       responses:
         '200':

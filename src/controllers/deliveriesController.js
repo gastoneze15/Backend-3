@@ -1,15 +1,17 @@
-
 import deliveriesService from '../services/deliveriesService.js';
 
 class DeliveriesController {
 
+    // Listado paginado y filtrado - Modulo 8
     async findAll(req, res, next) {
         try {
-            const deliveries = await deliveriesService.findAll();
+            const { deliveries, pagination } =
+                await deliveriesService.findAll(req.query);
 
             return res.status(200).json({
                 status: 'success',
-                payload: deliveries
+                payload: deliveries,
+                pagination
             });
         } catch (error) {
             next(error);
