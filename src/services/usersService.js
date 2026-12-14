@@ -1,5 +1,5 @@
-
 import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
 
 import {
     USER_ROLES,
@@ -13,10 +13,17 @@ import CustomError from '../errors/CustomError.js';
 import { ERROR_CODES } from '../errors/errorDictionary.js';
 import logger from '../config/logger.config.js';
 
+const BCRYPT_ROUNDS = 10;
+
 class UsersService {
 
-    validateUserData(user) {
+    validateId(id) {
+        if (!mongoose.isObjectIdOrHexString(id)) {
+            throw CustomError.create(ERROR_CODES.INVALID_ID);
+        }
+    }
 
+    validateUserData(user) {
         if (
             !user ||
             typeof user !== 'object' ||
@@ -44,34 +51,54 @@ class UsersService {
                 ERROR_CODES.INVALID_USER_DATA
             );
         }
+
+        if (
+            user.password !== undefined &&
+            (
+                typeof user.password !== 'string' ||
+                user.password.trim().length === 0 ||
+                Buffer.byteLength(user.password, 'utf8') > 72
+            )
+        ) {
+            throw CustomError.create(
+                ERROR_CODES.INVALID_USER_DATA
+            );
+        }
     }
-// Listado paginado y filtrado de usuarios - Modulo 8
-async findAll(query = {}) {
-    const { page, limit, skip } = getPagination(query);
 
-    const filter = {};
+    // Hashing seguro de contraseñas
+    async hashPassword(password) {
+        return bcrypt.hash(password, BCRYPT_ROUNDS);
+    }
 
-    if (query.role !== undefined) {
-        if (!Object.values(USER_ROLES).includes(query.role)) {
-            throw CustomError.create(ERROR_CODES.INVALID_DATA);
+    // Listado paginado y filtrado de usuarios
+    async findAll(query = {}) {
+        const { page, limit, skip } = getPagination(query);
+
+        const filter = {};
+
+        if (query.role !== undefined) {
+            if (!Object.values(USER_ROLES).includes(query.role)) {
+                throw CustomError.create(ERROR_CODES.INVALID_DATA);
+            }
+
+            filter.role = query.role;
         }
 
-        filter.role = query.role;
+        const { users, total } = await userRepository.findAll({
+            skip,
+            limit,
+            filter
+        });
+
+        return {
+            users,
+            pagination: buildPagination(total, page, limit)
+        };
     }
 
-    const { users, total } = await userRepository.findAll({
-        skip,
-        limit,
-        filter
-    });
-
-    return {
-        users,
-        pagination: buildPagination(total, page, limit)
-    };
-}
-
     async findById(id) {
+        this.validateId(id);
 
         const user = await userRepository.findById(id);
 
@@ -85,12 +112,12 @@ async findAll(query = {}) {
     }
 
     async create(user) {
-
         this.validateUserData(user);
 
         if (
             !user.email ||
-            typeof user.email !== 'string'
+            typeof user.email !== 'string' ||
+            !user.password
         ) {
             throw CustomError.create(
                 ERROR_CODES.INVALID_USER_DATA
@@ -112,11 +139,16 @@ async findAll(query = {}) {
             );
         }
 
-        return await userRepository.create(user);
+        const newUser = {
+            ...user,
+            password: await this.hashPassword(user.password)
+        };
+
+        return await userRepository.create(newUser);
     }
 
     async update(id, user) {
-
+        this.validateId(id);
         this.validateUserData(user);
 
         if (user.role === USER_ROLES.ADMIN) {
@@ -125,8 +157,16 @@ async findAll(query = {}) {
             );
         }
 
+        const dataToUpdate = { ...user };
+
+        if (dataToUpdate.password !== undefined) {
+            dataToUpdate.password = await this.hashPassword(
+                dataToUpdate.password
+            );
+        }
+
         const updatedUser =
-            await userRepository.update(id, user);
+            await userRepository.update(id, dataToUpdate);
 
         if (!updatedUser) {
             throw CustomError.create(
@@ -138,6 +178,7 @@ async findAll(query = {}) {
     }
 
     async delete(id) {
+        this.validateId(id);
 
         const deletedUser =
             await userRepository.delete(id);
@@ -152,12 +193,7 @@ async findAll(query = {}) {
     }
 
     async uploadDocument(id, file, documentType) {
-
-        if (!mongoose.isObjectIdOrHexString(id)) {
-            throw CustomError.create(
-                ERROR_CODES.INVALID_ID
-            );
-        }
+        this.validateId(id);
 
         if (!file) {
             throw CustomError.create(
@@ -192,7 +228,6 @@ async findAll(query = {}) {
         let updatedUser;
 
         try {
-
             updatedUser = await userRepository.addDocument(
                 id,
                 metadata
