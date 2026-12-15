@@ -1,4 +1,3 @@
-
 export const ERROR_CODES = Object.freeze({
 
     USER_NOT_FOUND: 'USER_NOT_FOUND',
@@ -14,6 +13,17 @@ export const ERROR_CODES = Object.freeze({
     ORDER_NOT_FOUND: 'ORDER_NOT_FOUND',
     DELIVERY_NOT_FOUND: 'DELIVERY_NOT_FOUND',
     INVALID_ORDER_STATUS: 'INVALID_ORDER_STATUS',
+
+    INVALID_DELIVERY_DATA: 'INVALID_DELIVERY_DATA',
+    INVALID_DELIVERY_STATUS: 'INVALID_DELIVERY_STATUS',
+    INVALID_DELIVERY_TRANSITION: 'INVALID_DELIVERY_TRANSITION',
+    DELIVERY_ALREADY_EXISTS: 'DELIVERY_ALREADY_EXISTS',
+    INVALID_DRIVER: 'INVALID_DRIVER',
+    DRIVER_REQUIRED: 'DRIVER_REQUIRED',
+    TRACKING_NOT_FOUND: 'TRACKING_NOT_FOUND',
+    DELIVERY_DELETE_FORBIDDEN: 'DELIVERY_DELETE_FORBIDDEN',
+    ORDER_NOT_AVAILABLE: 'ORDER_NOT_AVAILABLE',
+    DELIVERY_STATE_CONFLICT: 'DELIVERY_STATE_CONFLICT',
 
     INVALID_MOCK_QUANTITY: 'INVALID_MOCK_QUANTITY',
     MOCKS_NOT_ALLOWED: 'MOCKS_NOT_ALLOWED',
@@ -81,9 +91,9 @@ export const ERROR_DICTIONARY = Object.freeze({
     },
 
     [ERROR_CODES.PAYLOAD_TOO_LARGE]: {
-    statusCode: 413,
-    message: 'El cuerpo de la solicitud supera el tamaño máximo permitido'
-},
+        statusCode: 413,
+        message: 'El cuerpo de la solicitud supera el tamaño máximo permitido'
+    },
 
     [ERROR_CODES.ORDER_NOT_FOUND]: {
         statusCode: 404,
@@ -98,6 +108,56 @@ export const ERROR_DICTIONARY = Object.freeze({
     [ERROR_CODES.INVALID_ORDER_STATUS]: {
         statusCode: 400,
         message: 'El estado del pedido no es válido'
+    },
+
+    [ERROR_CODES.INVALID_DELIVERY_DATA]: {
+        statusCode: 400,
+        message: 'Los datos del envío no son válidos'
+    },
+
+    [ERROR_CODES.INVALID_DELIVERY_STATUS]: {
+        statusCode: 400,
+        message: 'El estado del envío no es válido'
+    },
+
+    [ERROR_CODES.INVALID_DELIVERY_TRANSITION]: {
+        statusCode: 409,
+        message: 'La transición de estado del envío no está permitida'
+    },
+
+    [ERROR_CODES.DELIVERY_ALREADY_EXISTS]: {
+        statusCode: 409,
+        message: 'El pedido ya tiene un envío asociado'
+    },
+
+    [ERROR_CODES.INVALID_DRIVER]: {
+        statusCode: 400,
+        message: 'El conductor proporcionado no es válido'
+    },
+
+    [ERROR_CODES.DRIVER_REQUIRED]: {
+        statusCode: 400,
+        message: 'El envío debe tener un conductor asignado'
+    },
+
+    [ERROR_CODES.TRACKING_NOT_FOUND]: {
+        statusCode: 404,
+        message: 'Código de seguimiento no encontrado'
+    },
+
+    [ERROR_CODES.DELIVERY_DELETE_FORBIDDEN]: {
+        statusCode: 409,
+        message: 'El envío no puede eliminarse en su estado actual'
+    },
+
+    [ERROR_CODES.ORDER_NOT_AVAILABLE]: {
+        statusCode: 409,
+        message: 'El pedido no está disponible para generar un envío'
+    },
+
+    [ERROR_CODES.DELIVERY_STATE_CONFLICT]: {
+        statusCode: 409,
+        message: 'El envío fue modificado durante la operación'
     },
 
     [ERROR_CODES.INVALID_MOCK_QUANTITY]: {
@@ -149,10 +209,11 @@ export const ERROR_DICTIONARY = Object.freeze({
         statusCode: 400,
         message: 'Los datos de carga multipart/form-data no son válidos'
     },
-[ERROR_CODES.PROOF_ALREADY_EXISTS]: {
-    statusCode: 409,
-    message: 'La entrega ya tiene un comprobante asociado'
-},
+
+    [ERROR_CODES.PROOF_ALREADY_EXISTS]: {
+        statusCode: 409,
+        message: 'La entrega ya tiene un comprobante asociado'
+    },
 
     [ERROR_CODES.INVALID_ID]: {
         statusCode: 400,

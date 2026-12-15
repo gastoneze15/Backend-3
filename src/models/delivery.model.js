@@ -1,5 +1,6 @@
-
 import mongoose from 'mongoose';
+import { randomUUID } from 'node:crypto';
+
 import {
     DELIVERY_STATUS,
     DELIVERY_PRIORITY
@@ -7,17 +8,52 @@ import {
 
 import fileMetadataSchema from './fileMetadata.schema.js';
 
+const trackingEventSchema = new mongoose.Schema({
+
+    status: {
+        type: String,
+        enum: Object.values(DELIVERY_STATUS),
+        required: true
+    },
+
+    timestamp: {
+        type: Date,
+        default: Date.now,
+        required: true
+    },
+
+    description: {
+        type: String,
+        trim: true,
+        maxlength: 500,
+        default: ''
+    }
+
+}, {
+    _id: false
+});
+
 const deliverySchema = new mongoose.Schema({
+
     order: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Order',
-        required: [true, 'El pedido es obligatorio']
+        required: [true, 'El pedido es obligatorio'],
+        unique: true
     },
 
     driver: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
         default: null
+    },
+
+    trackingCode: {
+        type: String,
+        unique: true,
+        sparse: true,
+        immutable: true,
+        default: () => `SN-${randomUUID().toUpperCase()}`
     },
 
     status: {
@@ -42,7 +78,11 @@ const deliverySchema = new mongoose.Schema({
         default: null
     },
 
-    // Comprobante de entrega - Modulo 7
+    trackingHistory: {
+        type: [trackingEventSchema],
+        default: []
+    },
+
     proof: {
         type: fileMetadataSchema,
         default: null
