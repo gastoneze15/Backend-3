@@ -3,15 +3,18 @@ import productsService from '../services/productsService.js';
 
 class ProductsController {
 
-    async findAll(req, res, next) {
+        async findAll(req, res, next) {
         try {
-            const includeAll = req.query.all === 'true';
-            const products = await productsService.findAll(includeAll);
+
+            const { products, pagination } =
+                await productsService.findAll(req.query);
 
             return res.status(200).json({
                 status: 'success',
-                payload: products
+                payload: products,
+                pagination
             });
+
         } catch (error) {
             next(error);
         }

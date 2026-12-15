@@ -1,8 +1,29 @@
-import Product from "../models/product.model.js";
+import Product from '../models/product.model.js';
+import { PAGINATION } from '../constants/index.js';
 
 class ProductRepository {
-    async findAll() {
-        return Product.find();
+
+    async findAll({
+        skip = 0,
+        limit = PAGINATION.DEFAULT_LIMIT,
+        filter = {}
+    } = {}) {
+
+        const [products, total] = await Promise.all([
+
+            Product.find(filter)
+                .sort({ _id: 1 })
+                .skip(skip)
+                .limit(limit)
+                .lean(),
+
+            Product.countDocuments(filter)
+        ]);
+
+        return {
+            products,
+            total
+        };
     }
 
     async findById(id) {
@@ -21,7 +42,10 @@ class ProductRepository {
         return Product.findByIdAndUpdate(
             id,
             updatedProduct,
-            { new: true }
+            {
+                new: true,
+                runValidators: true
+            }
         );
     }
 
