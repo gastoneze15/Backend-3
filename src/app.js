@@ -16,12 +16,12 @@ import swaggerSpec from './config/swagger.config.js';
 import CustomError from './errors/CustomError.js';
 import { ERROR_CODES } from './errors/errorDictionary.js';
 import { errorHandler } from './middlewares/errorHandler.js';
-
+import { httpLogger } from './middlewares/httpLogger.middleware.js';
 const app = express();
 
 // Configuración general
 app.disable('x-powered-by');
-
+app.use(httpLogger);
 app.use(cors());
 
 app.use(express.json({

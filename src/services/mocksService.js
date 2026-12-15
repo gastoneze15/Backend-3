@@ -245,10 +245,7 @@ class MocksService {
             }
 
             logger.error(
-                `Error durante la generacion de mocks: ${error.message}`,
-                {
-                    stack: error.stack
-                }
+                'Error durante la generacion de mocks'
             );
 
             throw CustomError.create(

@@ -59,7 +59,7 @@ export const uploadSingleFile = (req, res, next) => {
             }
 
             logger.warning(
-                `Error al procesar la carga: ${error.message}`
+                'Error al procesar la carga del archivo'
             );
 
             return next(

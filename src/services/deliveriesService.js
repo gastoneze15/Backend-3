@@ -22,7 +22,7 @@ import { getPagination, buildPagination } from '../utils/pagination.js';
 
 class DeliveriesService {
 
-        // Validar identificadores
+    // Validar identificadores
     validateId(id) {
 
         if (!mongoose.isObjectIdOrHexString(id)) {
@@ -184,7 +184,7 @@ class DeliveriesService {
             } catch (rollbackError) {
 
                 logger.error(
-                    `Error al compensar la creacion del envio ${deliveryId}: ${rollbackError.message}`
+                    `Error al compensar la creacion del envio ${deliveryId}`
                 );
             }
 
@@ -200,7 +200,7 @@ class DeliveriesService {
         return await this.findById(deliveryId);
     }
 
-        // Actualizar datos generales del envio
+    // Actualizar datos generales del envio
     async update(id, deliveryData) {
 
         this.validateId(id);
@@ -353,7 +353,7 @@ class DeliveriesService {
             } catch (rollbackError) {
 
                 logger.error(
-                    `Error al compensar la asignacion del envio ${id}: ${rollbackError.message}`
+                    `Error al compensar la asignacion del envio ${id}`
                 );
             }
 
@@ -508,7 +508,7 @@ class DeliveriesService {
             } catch (rollbackError) {
 
                 logger.error(
-                    `Error al compensar el estado del envio ${id}: ${rollbackError.message}`
+                    `Error al compensar el estado del envio ${id}`
                 );
             }
 
@@ -610,7 +610,7 @@ class DeliveriesService {
             } catch (rollbackError) {
 
                 logger.error(
-                    `Error al compensar la eliminacion del envio ${id}: ${rollbackError.message}`
+                    `Error al compensar la eliminacion del envio ${id}`
                 );
             }
 
@@ -772,7 +772,7 @@ class DeliveriesService {
             await filesService.deleteFile(metadata.path);
 
             logger.error(
-                `Error al asociar comprobante a la entrega ${id}: ${error.message}`
+                `Error al asociar comprobante a la entrega ${id}`
             );
 
             throw error;

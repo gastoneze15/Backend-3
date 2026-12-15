@@ -106,7 +106,7 @@ class FilesService {
             }
 
             logger.error(
-                `Error al guardar archivo: ${error.message}`
+                'Error al guardar archivo'
             );
 
             throw CustomError.create(
@@ -115,7 +115,7 @@ class FilesService {
         }
 
         logger.info(
-            `Archivo almacenado correctamente: ${relativePath}`
+            'Archivo almacenado correctamente'
         );
 
         return {
@@ -160,7 +160,7 @@ class FilesService {
             await fs.unlink(absolutePath);
 
             logger.info(
-                `Archivo eliminado correctamente: ${relativePath}`
+                'Archivo eliminado correctamente'
             );
 
             return true;
@@ -172,7 +172,7 @@ class FilesService {
             }
 
             logger.error(
-                `Error al eliminar archivo: ${error.message}`
+                'Error al eliminar archivo'
             );
 
             return false;

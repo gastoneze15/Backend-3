@@ -244,14 +244,13 @@ class UsersService {
             await filesService.deleteFile(metadata.path);
 
             logger.error(
-                `Error al asociar documento al usuario ${id}: ${error.message}`
+                `Error al asociar documento al usuario ${id}`
             );
-
             throw error;
         }
 
         logger.info(
-            `Documento ${metadata.fileName} asociado correctamente al usuario ${id}`
+            `Documento asociado correctamente al usuario ${id}`
         );
 
         return updatedUser;

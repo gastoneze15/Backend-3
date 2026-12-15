@@ -59,9 +59,14 @@ export const errorHandler = (err, req, res, next) => {
 
     }
 
-    // Evitar registrar cuerpos de solicitudes o datos sensibles
+
+    const routePath =
+        typeof req.route?.path === 'string'
+            ? req.route.path
+            : 'ruta-no-identificada';
+
     const logMessage =
-        `${req.method} ${req.path} | ${code} | ${message}`;
+        `${req.method} ${routePath} | HTTP ${statusCode} | ${code}`;
 
     if (statusCode >= 500) {
 
