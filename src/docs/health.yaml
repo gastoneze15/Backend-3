@@ -1,23 +1,35 @@
+
 paths:
   /api/health:
     get:
       tags:
         - Health
-      summary: Consultar el estado operativo de la API
+      summary: Consultar la disponibilidad de la API
       description: |
-        Permite comprobar que el proceso de la API está funcionando.
+        Permite comprobar la disponibilidad operativa de ShipNow
+        mediante el estado de conexión de Mongoose con MongoDB.
 
         Devuelve el entorno de ejecución, el tiempo de actividad
-        en segundos y la fecha y hora de la consulta.
+        en segundos, la fecha y hora de la consulta y el estado
+        de conexión de la base de datos.
 
-        No expone credenciales, variables sensibles ni información
-        privada de la configuración.
+        Devuelve HTTP 200 cuando MongoDB está conectado y
+        HTTP 503 cuando la conexión no está disponible.
 
-        No realiza una comprobación activa de la conexión a MongoDB.
+        No expone credenciales, cadenas de conexión, variables
+        sensibles ni información privada de la configuración.
+
+        Consulta el estado de conexión de Mongoose sin ejecutar
+        consultas adicionales ni operaciones de ping a MongoDB.
 
       responses:
         '200':
-          description: La API está funcionando correctamente.
+          description: La API está disponible y MongoDB conectado.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
           content:
             application/json:
               schema:
@@ -26,4 +38,23 @@ paths:
                 status: ok
                 environment: production
                 uptime: 3600
-                timestamp: "2026-12-05T03:00:00.000Z"
+                timestamp: "2026-12-17T13:00:00.000Z"
+                database: connected
+
+        '503':
+          description: La API no está disponible debido al estado de conexión de MongoDB.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                status: unavailable
+                environment: production
+                uptime: 3600
+                timestamp: "2026-12-17T13:00:00.000Z"
+                database: disconnected

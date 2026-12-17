@@ -306,7 +306,7 @@ describe('ShipNow API - Performance y paginación', function () {
         });
     });
 
-    describe('Health Check', function () {
+     describe('Health Check', function () {
 
         it('Debe devolver el estado de la API sin datos sensibles', async function () {
 
@@ -316,6 +316,10 @@ describe('ShipNow API - Performance y paginación', function () {
             expect(response.status).to.equal(200);
             expect(response.body.status).to.equal('ok');
             expect(response.body.environment).to.equal('test');
+            expect(response.body.database).to.equal('connected');
+
+            expect(response.headers['cache-control'])
+                .to.equal('no-store');
 
             expect(response.body.uptime)
                 .to.be.a('number')
@@ -332,7 +336,8 @@ describe('ShipNow API - Performance y paginación', function () {
                 'status',
                 'environment',
                 'uptime',
-                'timestamp'
+                'timestamp',
+                'database'
             );
         });
     });

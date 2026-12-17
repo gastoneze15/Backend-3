@@ -1,5 +1,7 @@
+
 import express from 'express';
 import cors from 'cors';
+import mongoose from 'mongoose';
 
 import { config } from './config/env.config.js';
 
@@ -17,6 +19,7 @@ import CustomError from './errors/CustomError.js';
 import { ERROR_CODES } from './errors/errorDictionary.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { httpLogger } from './middlewares/httpLogger.middleware.js';
+
 const app = express();
 
 // Configuración general
@@ -50,14 +53,34 @@ if (config.swaggerEnabled) {
     );
 }
 
-// Health Check - Modulo 8
+// Estados de conexión de MongoDB
+const DATABASE_STATES = Object.freeze({
+    0: 'disconnected',
+    1: 'connected',
+    2: 'connecting',
+    3: 'disconnecting'
+});
+
+// Health Check - Disponibilidad de la API y MongoDB
 app.get('/api/health', (req, res) => {
-    return res.status(200).json({
-        status: 'ok',
-        environment: config.nodeEnv,
-        uptime: Math.floor(process.uptime()),
-        timestamp: new Date().toISOString()
-    });
+
+    const readyState = mongoose.connection.readyState;
+
+    const database =
+        DATABASE_STATES[readyState] ?? 'unknown';
+
+    const isAvailable = readyState === 1;
+
+    return res
+        .set('Cache-Control', 'no-store')
+        .status(isAvailable ? 200 : 503)
+        .json({
+            status: isAvailable ? 'ok' : 'unavailable',
+            environment: config.nodeEnv,
+            uptime: Math.floor(process.uptime()),
+            timestamp: new Date().toISOString(),
+            database
+        });
 });
 
 // Rutas inexistentes

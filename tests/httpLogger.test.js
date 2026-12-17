@@ -1,3 +1,4 @@
+
 import { expect } from 'chai';
 import request from 'supertest';
 
@@ -22,22 +23,34 @@ describe('HTTP Logger Middleware', () => {
         logger.http = originalHttp;
     });
 
-    it('Debe registrar una solicitud exitosa', async () => {
+    it('Debe registrar una solicitud con error de validacion', async () => {
+        await request(app)
+            .get('/api/users?page=0')
+            .expect(400);
+
+        expect(messages).to.have.lengthOf(1);
+
+        expect(messages[0]).to.include('GET');
+        expect(messages[0]).to.include('/api/users');
+        expect(messages[0]).to.include('HTTP 400');
+    });
+
+    it('Debe registrar un servicio no disponible', async () => {
         await request(app)
             .get('/api/health')
-            .expect(200);
+            .expect(503);
 
         expect(messages).to.have.lengthOf(1);
 
         expect(messages[0]).to.include('GET');
         expect(messages[0]).to.include('/api/health');
-        expect(messages[0]).to.include('HTTP 200');
+        expect(messages[0]).to.include('HTTP 503');
     });
 
     it('Debe registrar el tiempo de respuesta', async () => {
         await request(app)
             .get('/api/health')
-            .expect(200);
+            .expect(503);
 
         expect(messages[0]).to.match(/\d+\.\d{2} ms$/);
     });
@@ -45,7 +58,7 @@ describe('HTTP Logger Middleware', () => {
     it('No debe registrar parametros de consulta', async () => {
         await request(app)
             .get('/api/health?token=SECRETO_TEST_123')
-            .expect(200);
+            .expect(503);
 
         expect(messages[0]).not.to.include('SECRETO_TEST_123');
         expect(messages[0]).not.to.include('token=');

@@ -406,19 +406,23 @@ components:
           description: Indica si existe una página anterior.
           example: false
 
+
     HealthResponse:
       type: object
-      description: Estado operativo de la API sin información sensible.
+      description: Estado de disponibilidad de la API y de la conexión a MongoDB sin información sensible.
+      additionalProperties: false
       required:
         - status
         - environment
         - uptime
         - timestamp
+        - database
       properties:
         status:
           type: string
           enum:
             - ok
+            - unavailable
           example: "ok"
         environment:
           type: string
@@ -436,4 +440,14 @@ components:
           type: string
           format: date-time
           description: Fecha y hora de la consulta.
-          example: "2026-12-05T03:00:00.000Z"
+          example: "2026-12-17T13:00:00.000Z"
+        database:
+          type: string
+          description: Estado de conexión de Mongoose con MongoDB.
+          enum:
+            - connected
+            - disconnected
+            - connecting
+            - disconnecting
+            - unknown
+          example: "connected"
