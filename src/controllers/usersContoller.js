@@ -81,6 +81,10 @@ async findAll(req, res, next) {
                 req.body.documentType
             );
 
+            if (res.destroyed) {
+                return;
+            }
+
             return res.status(201).json({
                 status: 'success',
                 message: 'Documento cargado correctamente',
@@ -88,7 +92,14 @@ async findAll(req, res, next) {
             });
 
         } catch (error) {
-            next(error);
+
+            if (!res.destroyed) {
+                next(error);
+            }
+
+        } finally {
+
+            req.releaseUpload?.();
         }
     }
 }

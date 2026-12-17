@@ -150,7 +150,6 @@ class DeliveriesController {
         }
     }
 
-    // Cargar comprobante de entrega - Modulo 7
     async uploadProof(req, res, next) {
         try {
 
@@ -159,6 +158,10 @@ class DeliveriesController {
                 req.file
             );
 
+            if (res.destroyed) {
+                return;
+            }
+
             return res.status(201).json({
                 status: 'success',
                 message: 'Comprobante de entrega cargado correctamente',
@@ -166,7 +169,14 @@ class DeliveriesController {
             });
 
         } catch (error) {
-            next(error);
+
+            if (!res.destroyed) {
+                next(error);
+            }
+
+        } finally {
+
+            req.releaseUpload?.();
         }
     }
 }

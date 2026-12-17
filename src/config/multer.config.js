@@ -19,6 +19,7 @@ export const UPLOAD_ROOT = path.resolve(
 );
 
 export const MAX_FILE_SIZE = 5 * 1024 * 1024;
+export const MAX_CONCURRENT_UPLOADS = 10;
 
 const ALLOWED_FILE_TYPES = Object.freeze({
     'application/pdf': ['.pdf'],

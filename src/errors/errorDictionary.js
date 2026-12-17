@@ -36,6 +36,7 @@ export const ERROR_CODES = Object.freeze({
     INVALID_FILE_FIELD: 'INVALID_FILE_FIELD',
     INVALID_DOCUMENT_TYPE: 'INVALID_DOCUMENT_TYPE',
     FILE_UPLOAD_ERROR: 'FILE_UPLOAD_ERROR',
+    UPLOAD_BUSY: 'UPLOAD_BUSY',
     INVALID_MULTIPART_DATA: 'INVALID_MULTIPART_DATA',
 
     PROOF_ALREADY_EXISTS: 'PROOF_ALREADY_EXISTS',
@@ -203,6 +204,11 @@ export const ERROR_DICTIONARY = Object.freeze({
     [ERROR_CODES.FILE_UPLOAD_ERROR]: {
         statusCode: 500,
         message: 'Ocurrió un error al guardar el archivo'
+    },
+
+    [ERROR_CODES.UPLOAD_BUSY]: {
+        statusCode: 503,
+        message: 'El servidor está procesando demasiados archivos. Intente nuevamente más tarde'
     },
 
     [ERROR_CODES.INVALID_MULTIPART_DATA]: {
