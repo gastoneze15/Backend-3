@@ -1,0 +1,60 @@
+
+name: shipnow-final
+
+services:
+
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+
+    volumes:
+      - mongo-data:/data/db
+
+    networks:
+      - shipnow-network
+
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok === 1 ? quit(0) : quit(1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: shipnow-api:final
+
+    restart: unless-stopped
+
+    environment:
+      NODE_ENV: production
+      PORT: "8080"
+      MONGODB_URI: mongodb://mongo:27017/shipnow_final
+      LOG_LEVEL: info
+      SWAGGER_ENABLED: "true"
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+    volumes:
+      - api-logs:/app/logs
+      - api-uploads:/app/uploads
+
+    networks:
+      - shipnow-network
+
+volumes:
+  mongo-data:
+  api-logs:
+  api-uploads:
+
+networks:
+  shipnow-network:
+    driver: bridge
