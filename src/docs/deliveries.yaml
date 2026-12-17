@@ -4,14 +4,12 @@ paths:
       tags:
         - Deliveries
       summary: Obtener entregas con paginación
-      description: |
-        Devuelve una lista paginada de entregas registradas en MongoDB,
-        incluyendo los pedidos y repartidores asociados.
-
-        Permite filtrar las entregas por estado.
-        Por defecto devuelve 10 registros por página.
-        El límite máximo permitido es de 100 registros.
-
+      description: |-
+        Devuelve una lista paginada de envíos registrados.
+        Incluye los pedidos y repartidores asociados.
+        Permite filtrar por estado.
+        La página predeterminada es 1 y el límite es 10.
+        El máximo permitido es de 100 registros por página.
       parameters:
         - in: query
           name: page
@@ -22,7 +20,6 @@ paths:
             minimum: 1
             default: 1
           example: 1
-
         - in: query
           name: limit
           required: false
@@ -33,7 +30,6 @@ paths:
             maximum: 100
             default: 10
           example: 10
-
         - in: query
           name: status
           required: false
@@ -46,9 +42,8 @@ paths:
               - in_transit
               - delivered
           example: pending
-
       responses:
-        '200':
+        "200":
           description: Entregas obtenidas correctamente.
           content:
             application/json:
@@ -65,28 +60,170 @@ paths:
                   payload:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Delivery'
+                      $ref: "#/components/schemas/Delivery"
                   pagination:
-                    $ref: '#/components/schemas/Pagination'
-
-        '400':
+                    $ref: "#/components/schemas/Pagination"
+        "400":
           description: Parámetros de paginación o estado inválidos.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: INVALID_DATA
                 message: Los datos proporcionados no son válidos
-
-        '500':
+        "500":
           description: Error interno del servidor.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /api/deliveries/{id}:
+                $ref: "#/components/schemas/ErrorResponse"
+      operationId: getDeliveries
+    post:
+      tags:
+        - Deliveries
+      operationId: createDelivery
+      summary: Crear un envío
+      description: |-
+        Crea un envío asociado a un pedido existente.
+        El pedido debe encontrarse en estado created
+        y no debe tener otro envío asociado.
+
+        El envío comienza en estado pending.
+        Se genera automáticamente un código de tracking
+        y el primer evento del historial.
+
+        La prioridad predeterminada es normal.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDelivery"
+      responses:
+        "201":
+          description: Envío creado correctamente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - message
+                  - payload
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - success
+                  message:
+                    type: string
+                    example: Envio creado correctamente
+                  payload:
+                    $ref: "#/components/schemas/Delivery"
+        "400":
+          description: Datos de creación inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                INVALID_ID:
+                  summary: INVALID_ID
+                  value:
+                    status: error
+                    code: INVALID_ID
+                    message: Datos de creación inválidos.
+                INVALID_DELIVERY_DATA:
+                  summary: INVALID_DELIVERY_DATA
+                  value:
+                    status: error
+                    code: INVALID_DELIVERY_DATA
+                    message: Datos de creación inválidos.
+                INVALID_DATA:
+                  summary: INVALID_DATA
+                  value:
+                    status: error
+                    code: INVALID_DATA
+                    message: Datos de creación inválidos.
+        "404":
+          description: Pedido no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                ORDER_NOT_FOUND:
+                  summary: ORDER_NOT_FOUND
+                  value:
+                    status: error
+                    code: ORDER_NOT_FOUND
+                    message: Pedido no encontrado.
+        "409":
+          description: El pedido no está disponible o presenta un conflicto.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                DELIVERY_ALREADY_EXISTS:
+                  summary: DELIVERY_ALREADY_EXISTS
+                  value:
+                    status: error
+                    code: DELIVERY_ALREADY_EXISTS
+                    message: El pedido no está disponible o presenta un conflicto.
+                ORDER_NOT_AVAILABLE:
+                  summary: ORDER_NOT_AVAILABLE
+                  value:
+                    status: error
+                    code: ORDER_NOT_AVAILABLE
+                    message: El pedido no está disponible o presenta un conflicto.
+                DELIVERY_STATE_CONFLICT:
+                  summary: DELIVERY_STATE_CONFLICT
+                  value:
+                    status: error
+                    code: DELIVERY_STATE_CONFLICT
+                    message: El pedido no está disponible o presenta un conflicto.
+                DUPLICATE_RECORD:
+                  summary: DUPLICATE_RECORD
+                  value:
+                    status: error
+                    code: DUPLICATE_RECORD
+                    message: El pedido no está disponible o presenta un conflicto.
+        "413":
+          description: El cuerpo de la solicitud supera el límite permitido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                PAYLOAD_TOO_LARGE:
+                  summary: PAYLOAD_TOO_LARGE
+                  value:
+                    status: error
+                    code: PAYLOAD_TOO_LARGE
+                    message: El cuerpo de la solicitud supera el límite permitido.
+        "500":
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                INTERNAL_ERROR:
+                  summary: INTERNAL_ERROR
+                  value:
+                    status: error
+                    code: INTERNAL_ERROR
+                    message: Error interno del servidor.
+                DATABASE_ERROR:
+                  summary: DATABASE_ERROR
+                  value:
+                    status: error
+                    code: DATABASE_ERROR
+                    message: Error interno del servidor.
+  "/api/deliveries/{id}":
     get:
       tags:
         - Deliveries
@@ -96,56 +233,305 @@ paths:
         - in: path
           name: id
           required: true
-          description: Identificador de la entrega.
+          description: Identificador de MongoDB del envío.
           schema:
             type: string
-          example: "507f191e810c19729de860ea"
+            pattern: ^[a-fA-F0-9]{24}$
+          example: 507f191e810c19729de860ea
       responses:
-        '200':
-          description: Entrega encontrada correctamente.
+        "200":
+          description: Envío encontrado correctamente.
           content:
             application/json:
               schema:
                 type: object
+                required:
+                  - status
+                  - payload
                 properties:
                   status:
                     type: string
-                    example: success
+                    enum:
+                      - success
                   payload:
-                    $ref: '#/components/schemas/Delivery'
-        '400':
+                    $ref: "#/components/schemas/Delivery"
+        "400":
           description: El identificador proporcionado no es válido.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: INVALID_ID
                 message: El identificador proporcionado no es válido
-        '404':
+        "404":
           description: No se encontró una entrega con ese ID.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: DELIVERY_NOT_FOUND
                 message: Entrega no encontrada
-        '500':
+        "500":
           description: Error interno del servidor.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
+      operationId: getDeliveryById
+    put:
+      tags:
+        - Deliveries
+      operationId: updateDelivery
+      summary: Actualizar un envío
+      description: |-
+        Permite modificar la prioridad del envío.
+        Las prioridades permitidas son low, normal y high.
+        No permite modificar directamente el conductor,
+        el estado ni el código de seguimiento.
+        Los envíos entregados no pueden actualizarse.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Identificador de MongoDB del envío.
+          schema:
+            type: string
+            pattern: ^[a-fA-F0-9]{24}$
+          example: 507f191e810c19729de860ea
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDelivery"
+      responses:
+        "200":
+          description: Envío actualizado correctamente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - message
+                  - payload
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - success
+                  message:
+                    type: string
+                    example: Envio actualizado correctamente
+                  payload:
+                    $ref: "#/components/schemas/Delivery"
+        "400":
+          description: Datos de actualización inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                INVALID_ID:
+                  summary: INVALID_ID
+                  value:
+                    status: error
+                    code: INVALID_ID
+                    message: Datos de actualización inválidos.
+                INVALID_DELIVERY_DATA:
+                  summary: INVALID_DELIVERY_DATA
+                  value:
+                    status: error
+                    code: INVALID_DELIVERY_DATA
+                    message: Datos de actualización inválidos.
+                INVALID_DATA:
+                  summary: INVALID_DATA
+                  value:
+                    status: error
+                    code: INVALID_DATA
+                    message: Datos de actualización inválidos.
+        "404":
+          description: Envío no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                DELIVERY_NOT_FOUND:
+                  summary: DELIVERY_NOT_FOUND
+                  value:
+                    status: error
+                    code: DELIVERY_NOT_FOUND
+                    message: Envío no encontrado.
+        "409":
+          description: El estado actual impide la actualización.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                INVALID_DELIVERY_TRANSITION:
+                  summary: INVALID_DELIVERY_TRANSITION
+                  value:
+                    status: error
+                    code: INVALID_DELIVERY_TRANSITION
+                    message: El estado actual impide la actualización.
+                DELIVERY_STATE_CONFLICT:
+                  summary: DELIVERY_STATE_CONFLICT
+                  value:
+                    status: error
+                    code: DELIVERY_STATE_CONFLICT
+                    message: El estado actual impide la actualización.
+        "413":
+          description: El cuerpo de la solicitud supera el límite permitido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                PAYLOAD_TOO_LARGE:
+                  summary: PAYLOAD_TOO_LARGE
+                  value:
+                    status: error
+                    code: PAYLOAD_TOO_LARGE
+                    message: El cuerpo de la solicitud supera el límite permitido.
+        "500":
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                INTERNAL_ERROR:
+                  summary: INTERNAL_ERROR
+                  value:
+                    status: error
+                    code: INTERNAL_ERROR
+                    message: Error interno del servidor.
+                DATABASE_ERROR:
+                  summary: DATABASE_ERROR
+                  value:
+                    status: error
+                    code: DATABASE_ERROR
+                    message: Error interno del servidor.
+    delete:
+      tags:
+        - Deliveries
+      operationId: deleteDelivery
+      summary: Eliminar un envío
+      description: |-
+        Solo permite eliminar envíos pendientes,
+        sin conductor asignado y sin comprobante.
 
-  /api/deliveries/{id}/proof:
+        Desvincula el envío del pedido asociado.
+        No elimina el pedido.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Identificador de MongoDB del envío.
+          schema:
+            type: string
+            pattern: ^[a-fA-F0-9]{24}$
+          example: 507f191e810c19729de860ea
+      responses:
+        "200":
+          description: Envío eliminado correctamente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - message
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - success
+                  message:
+                    type: string
+                    example: Envio eliminado correctamente
+        "400":
+          description: Identificador inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                INVALID_ID:
+                  summary: INVALID_ID
+                  value:
+                    status: error
+                    code: INVALID_ID
+                    message: Identificador inválido.
+        "404":
+          description: No se encontró un recurso asociado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                DELIVERY_NOT_FOUND:
+                  summary: DELIVERY_NOT_FOUND
+                  value:
+                    status: error
+                    code: DELIVERY_NOT_FOUND
+                    message: No se encontró un recurso asociado.
+                ORDER_NOT_FOUND:
+                  summary: ORDER_NOT_FOUND
+                  value:
+                    status: error
+                    code: ORDER_NOT_FOUND
+                    message: No se encontró un recurso asociado.
+        "409":
+          description: El envío no puede eliminarse.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                DELIVERY_DELETE_FORBIDDEN:
+                  summary: DELIVERY_DELETE_FORBIDDEN
+                  value:
+                    status: error
+                    code: DELIVERY_DELETE_FORBIDDEN
+                    message: El envío no puede eliminarse.
+                DELIVERY_STATE_CONFLICT:
+                  summary: DELIVERY_STATE_CONFLICT
+                  value:
+                    status: error
+                    code: DELIVERY_STATE_CONFLICT
+                    message: El envío no puede eliminarse.
+        "500":
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                INTERNAL_ERROR:
+                  summary: INTERNAL_ERROR
+                  value:
+                    status: error
+                    code: INTERNAL_ERROR
+                    message: Error interno del servidor.
+                DATABASE_ERROR:
+                  summary: DATABASE_ERROR
+                  value:
+                    status: error
+                    code: DATABASE_ERROR
+                    message: Error interno del servidor.
+  "/api/deliveries/{id}/proof":
     post:
       tags:
         - Deliveries
       summary: Cargar un comprobante de entrega
-      description: |
+      description: |-
         Permite cargar un archivo como comprobante y asociarlo
         a una entrega existente mediante Multer.
 
@@ -168,72 +554,76 @@ paths:
 
         Las operaciones exitosas y los errores se registran mediante Winston.
 
+        Se valida la extensión, el MIME y la firma del archivo.
+        El nombre físico se genera mediante UUID.
+
+        Existe un máximo de 10 cargas simultáneas por proceso,
+        compartido entre documentos de usuarios y comprobantes.
+        Si se alcanza ese límite, se devuelve HTTP 503.
       parameters:
         - in: path
           name: id
           required: true
-          description: Identificador de MongoDB de la entrega.
+          description: Identificador de MongoDB del envío.
           schema:
             type: string
-          example: "507f191e810c19729de860ea"
-
+            pattern: ^[a-fA-F0-9]{24}$
+          example: 507f191e810c19729de860ea
       requestBody:
         required: true
         content:
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/UploadDeliveryProof'
+              $ref: "#/components/schemas/UploadDeliveryProof"
             encoding:
               file:
-                contentType: 'application/pdf, image/jpeg, image/png'
-
+                contentType: application/pdf, image/jpeg, image/png
       responses:
-        '201':
+        "201":
           description: Comprobante cargado y asociado correctamente.
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/SuccessResponse'
+                  - $ref: "#/components/schemas/SuccessResponse"
                   - type: object
                     properties:
                       message:
                         type: string
                         example: Comprobante de entrega cargado correctamente
                       payload:
-                        $ref: '#/components/schemas/Delivery'
+                        $ref: "#/components/schemas/Delivery"
               example:
                 status: success
                 message: Comprobante de entrega cargado correctamente
                 payload:
-                  _id: "507f191e810c19729de860ea"
+                  _id: 507f191e810c19729de860ea
                   order:
-                    _id: "507f1f77bcf86cd799439011"
-                    deliveryAddress: "Av. Corrientes 1234, CABA"
+                    _id: 507f1f77bcf86cd799439011
+                    deliveryAddress: Av. Corrientes 1234, CABA
                     total: 30000
                   driver:
-                    _id: "507f1f77bcf86cd799439013"
+                    _id: 507f1f77bcf86cd799439013
                     firstName: Juan
                     lastName: Pérez
                     email: juan@example.com
                   status: assigned
                   priority: normal
                   proof:
-                    _id: "507f1f77bcf86cd799439014"
+                    _id: 507f1f77bcf86cd799439014
                     originalName: comprobante.png
-                    fileName: "08b5eb3f-22c9-4423-98b9-755a24d1b538.png"
-                    path: "delivery-proofs/08b5eb3f-22c9-4423-98b9-755a24d1b538.png"
+                    fileName: 08b5eb3f-22c9-4423-98b9-755a24d1b538.png
+                    path: delivery-proofs/08b5eb3f-22c9-4423-98b9-755a24d1b538.png
                     mimeType: image/png
                     size: 47001
                     documentType: delivery_proof
-                    uploadedAt: "2026-11-24T12:15:41.648Z"
-
-        '400':
+                    uploadedAt: 2026-11-24T12:15:41.648Z
+        "400":
           description: Solicitud inválida o datos de carga incorrectos.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               examples:
                 archivoFaltante:
                   summary: No se adjuntó ningún archivo
@@ -259,57 +649,52 @@ paths:
                     status: error
                     code: INVALID_ID
                     message: El identificador proporcionado no es válido
-
-        '404':
+        "404":
           description: La entrega indicada no existe.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: DELIVERY_NOT_FOUND
                 message: Entrega no encontrada
-
-        '409':
+        "409":
           description: La entrega ya tiene un comprobante asociado.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: PROOF_ALREADY_EXISTS
                 message: La entrega ya tiene un comprobante asociado
-
-        '413':
+        "413":
           description: El archivo supera el límite de 5 MiB.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: FILE_TOO_LARGE
                 message: El archivo supera el tamaño máximo permitido
-
-        '415':
+        "415":
           description: El formato del archivo no está permitido.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: INVALID_FILE_TYPE
                 message: El tipo de archivo no está permitido
-
-        '500':
+        "500":
           description: Error durante el almacenamiento o procesamiento del comprobante.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               examples:
                 errorAlmacenamiento:
                   summary: Error al guardar el archivo
@@ -323,3 +708,408 @@ paths:
                     status: error
                     code: INTERNAL_ERROR
                     message: Error interno del servidor
+        "503":
+          description: Capacidad temporal de cargas agotada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                UPLOAD_BUSY:
+                  summary: UPLOAD_BUSY
+                  value:
+                    status: error
+                    code: UPLOAD_BUSY
+                    message: Capacidad temporal de cargas agotada.
+      operationId: uploadDeliveryProof
+  "/api/deliveries/{id}/driver":
+    patch:
+      tags:
+        - Deliveries
+      operationId: assignDeliveryDriver
+      summary: Asignar un conductor
+      description: |-
+        Asigna un usuario existente con rol driver.
+        Solo se permite sobre envíos pendientes.
+
+        Cambia el estado del envío a assigned,
+        registra assignedAt y agrega un evento al historial.
+        También sincroniza el pedido asociado.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Identificador de MongoDB del envío.
+          schema:
+            type: string
+            pattern: ^[a-fA-F0-9]{24}$
+          example: 507f191e810c19729de860ea
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignDriver"
+      responses:
+        "200":
+          description: Conductor asignado correctamente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - message
+                  - payload
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - success
+                  message:
+                    type: string
+                    example: Conductor asignado correctamente
+                  payload:
+                    $ref: "#/components/schemas/Delivery"
+        "400":
+          description: Identificador o conductor inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                INVALID_ID:
+                  summary: INVALID_ID
+                  value:
+                    status: error
+                    code: INVALID_ID
+                    message: Identificador o conductor inválido.
+                INVALID_DRIVER:
+                  summary: INVALID_DRIVER
+                  value:
+                    status: error
+                    code: INVALID_DRIVER
+                    message: Identificador o conductor inválido.
+                INVALID_DATA:
+                  summary: INVALID_DATA
+                  value:
+                    status: error
+                    code: INVALID_DATA
+                    message: Identificador o conductor inválido.
+        "404":
+          description: No se encontró un recurso asociado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                DELIVERY_NOT_FOUND:
+                  summary: DELIVERY_NOT_FOUND
+                  value:
+                    status: error
+                    code: DELIVERY_NOT_FOUND
+                    message: No se encontró un recurso asociado.
+                ORDER_NOT_FOUND:
+                  summary: ORDER_NOT_FOUND
+                  value:
+                    status: error
+                    code: ORDER_NOT_FOUND
+                    message: No se encontró un recurso asociado.
+        "409":
+          description: La asignación genera un conflicto de estado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                INVALID_DELIVERY_TRANSITION:
+                  summary: INVALID_DELIVERY_TRANSITION
+                  value:
+                    status: error
+                    code: INVALID_DELIVERY_TRANSITION
+                    message: La asignación genera un conflicto de estado.
+                DELIVERY_STATE_CONFLICT:
+                  summary: DELIVERY_STATE_CONFLICT
+                  value:
+                    status: error
+                    code: DELIVERY_STATE_CONFLICT
+                    message: La asignación genera un conflicto de estado.
+        "413":
+          description: El cuerpo de la solicitud supera el límite permitido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                PAYLOAD_TOO_LARGE:
+                  summary: PAYLOAD_TOO_LARGE
+                  value:
+                    status: error
+                    code: PAYLOAD_TOO_LARGE
+                    message: El cuerpo de la solicitud supera el límite permitido.
+        "500":
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                INTERNAL_ERROR:
+                  summary: INTERNAL_ERROR
+                  value:
+                    status: error
+                    code: INTERNAL_ERROR
+                    message: Error interno del servidor.
+                DATABASE_ERROR:
+                  summary: DATABASE_ERROR
+                  value:
+                    status: error
+                    code: DATABASE_ERROR
+                    message: Error interno del servidor.
+  "/api/deliveries/{id}/status":
+    patch:
+      tags:
+        - Deliveries
+      operationId: updateDeliveryStatus
+      summary: Actualizar el estado de un envío
+      description: |-
+        Permite avanzar el estado logístico del envío.
+
+        Transiciones permitidas:
+        - assigned -> in_transit
+        - in_transit -> delivered
+
+        La transición pending -> assigned se realiza
+        mediante el endpoint de asignación de conductor.
+
+        Se requiere un conductor válido asignado.
+        Cada transición agrega un evento al historial
+        y sincroniza el estado del pedido asociado.
+        Al entregar el envío se registra deliveredAt.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Identificador de MongoDB del envío.
+          schema:
+            type: string
+            pattern: ^[a-fA-F0-9]{24}$
+          example: 507f191e810c19729de860ea
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDeliveryStatus"
+      responses:
+        "200":
+          description: Estado actualizado correctamente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - message
+                  - payload
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - success
+                  message:
+                    type: string
+                    example: Estado del envio actualizado correctamente
+                  payload:
+                    $ref: "#/components/schemas/Delivery"
+        "400":
+          description: Estado, conductor o identificador inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                INVALID_ID:
+                  summary: INVALID_ID
+                  value:
+                    status: error
+                    code: INVALID_ID
+                    message: Estado, conductor o identificador inválido.
+                INVALID_DELIVERY_STATUS:
+                  summary: INVALID_DELIVERY_STATUS
+                  value:
+                    status: error
+                    code: INVALID_DELIVERY_STATUS
+                    message: Estado, conductor o identificador inválido.
+                DRIVER_REQUIRED:
+                  summary: DRIVER_REQUIRED
+                  value:
+                    status: error
+                    code: DRIVER_REQUIRED
+                    message: Estado, conductor o identificador inválido.
+                INVALID_DRIVER:
+                  summary: INVALID_DRIVER
+                  value:
+                    status: error
+                    code: INVALID_DRIVER
+                    message: Estado, conductor o identificador inválido.
+                INVALID_DATA:
+                  summary: INVALID_DATA
+                  value:
+                    status: error
+                    code: INVALID_DATA
+                    message: Estado, conductor o identificador inválido.
+        "404":
+          description: No se encontró un recurso asociado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                DELIVERY_NOT_FOUND:
+                  summary: DELIVERY_NOT_FOUND
+                  value:
+                    status: error
+                    code: DELIVERY_NOT_FOUND
+                    message: No se encontró un recurso asociado.
+                ORDER_NOT_FOUND:
+                  summary: ORDER_NOT_FOUND
+                  value:
+                    status: error
+                    code: ORDER_NOT_FOUND
+                    message: No se encontró un recurso asociado.
+        "409":
+          description: Transición no permitida o conflicto logístico.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                INVALID_DELIVERY_TRANSITION:
+                  summary: INVALID_DELIVERY_TRANSITION
+                  value:
+                    status: error
+                    code: INVALID_DELIVERY_TRANSITION
+                    message: Transición no permitida o conflicto logístico.
+                DELIVERY_STATE_CONFLICT:
+                  summary: DELIVERY_STATE_CONFLICT
+                  value:
+                    status: error
+                    code: DELIVERY_STATE_CONFLICT
+                    message: Transición no permitida o conflicto logístico.
+        "413":
+          description: El cuerpo de la solicitud supera el límite permitido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                PAYLOAD_TOO_LARGE:
+                  summary: PAYLOAD_TOO_LARGE
+                  value:
+                    status: error
+                    code: PAYLOAD_TOO_LARGE
+                    message: El cuerpo de la solicitud supera el límite permitido.
+        "500":
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                INTERNAL_ERROR:
+                  summary: INTERNAL_ERROR
+                  value:
+                    status: error
+                    code: INTERNAL_ERROR
+                    message: Error interno del servidor.
+                DATABASE_ERROR:
+                  summary: DATABASE_ERROR
+                  value:
+                    status: error
+                    code: DATABASE_ERROR
+                    message: Error interno del servidor.
+  "/api/deliveries/tracking/{code}":
+    get:
+      tags:
+        - Deliveries
+      operationId: getDeliveryTracking
+      summary: Consultar el seguimiento de un envío
+      description: |-
+        Busca un envío mediante su código único de tracking.
+        Devuelve el estado, el historial cronológico
+        y las fechas relevantes del proceso logístico.
+
+        No expone datos personales del cliente
+        ni del conductor.
+      parameters:
+        - in: path
+          name: code
+          required: true
+          description: Código único de seguimiento.
+          schema:
+            type: string
+            pattern: ^SN-[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$
+          example: SN-550E8400-E29B-41D4-A716-446655440000
+      responses:
+        "200":
+          description: Seguimiento obtenido correctamente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - payload
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - success
+                  payload:
+                    $ref: "#/components/schemas/TrackingResponse"
+        "400":
+          description: Código de seguimiento inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                INVALID_DATA:
+                  summary: INVALID_DATA
+                  value:
+                    status: error
+                    code: INVALID_DATA
+                    message: Código de seguimiento inválido.
+        "404":
+          description: Código de seguimiento no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                TRACKING_NOT_FOUND:
+                  summary: TRACKING_NOT_FOUND
+                  value:
+                    status: error
+                    code: TRACKING_NOT_FOUND
+                    message: Código de seguimiento no encontrado.
+        "500":
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                INTERNAL_ERROR:
+                  summary: INTERNAL_ERROR
+                  value:
+                    status: error
+                    code: INTERNAL_ERROR
+                    message: Error interno del servidor.
+                DATABASE_ERROR:
+                  summary: DATABASE_ERROR
+                  value:
+                    status: error
+                    code: DATABASE_ERROR
+                    message: Error interno del servidor.

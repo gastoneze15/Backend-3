@@ -1,4 +1,3 @@
-
 paths:
   /api/health:
     get:
@@ -21,9 +20,8 @@ paths:
 
         Consulta el estado de conexión de Mongoose sin ejecutar
         consultas adicionales ni operaciones de ping a MongoDB.
-
       responses:
-        '200':
+        "200":
           description: La API está disponible y MongoDB conectado.
           headers:
             Cache-Control:
@@ -33,15 +31,14 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HealthResponse'
+                $ref: "#/components/schemas/HealthResponse"
               example:
                 status: ok
                 environment: production
                 uptime: 3600
-                timestamp: "2026-12-17T13:00:00.000Z"
+                timestamp: 2026-12-17T13:00:00.000Z
                 database: connected
-
-        '503':
+        "503":
           description: La API no está disponible debido al estado de conexión de MongoDB.
           headers:
             Cache-Control:
@@ -51,10 +48,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HealthResponse'
+                $ref: "#/components/schemas/HealthResponse"
               example:
                 status: unavailable
                 environment: production
                 uptime: 3600
-                timestamp: "2026-12-17T13:00:00.000Z"
+                timestamp: 2026-12-17T13:00:00.000Z
                 database: disconnected
+      operationId: getHealth

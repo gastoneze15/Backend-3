@@ -1,0 +1,365 @@
+paths:
+  /api/products:
+    get:
+      tags:
+        - Products
+      summary: Obtener productos
+      description: Devuelve un listado paginado. Por defecto solo incluye productos disponibles con stock mayor a cero.
+      operationId: getProducts
+      parameters:
+        - name: page
+          in: query
+          description: Número de página.
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          description: Cantidad de productos por página.
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+        - name: all
+          in: query
+          description: Permite incluir todos los productos, independientemente de su stock y estado.
+          required: false
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+            default: "false"
+      responses:
+        '200':
+          description: Productos obtenidos correctamente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - payload
+                  - pagination
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - success
+                  payload:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '400':
+          description: Parámetros de paginación o filtro inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: error
+                code: INVALID_DATA
+                message: Datos inválidos
+        '500':
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      tags:
+        - Products
+      summary: Crear un producto
+      description: Registra un producto con código único. El estado se calcula automáticamente según el stock.
+      operationId: createProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProduct'
+      responses:
+        '201':
+          description: Producto creado correctamente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - payload
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - success
+                  payload:
+                    $ref: '#/components/schemas/Product'
+        '400':
+          description: Datos del producto o precio inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: error
+                code: INVALID_PRODUCT_DATA
+                message: Datos del producto inválidos
+        '409':
+          description: El código del producto ya existe.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: El cuerpo de la solicitud supera el límite permitido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/products/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador MongoDB del producto.
+        schema:
+          type: string
+          pattern: '^[a-fA-F0-9]{24}$'
+          example: "507f1f77bcf86cd799439011"
+
+    get:
+      tags:
+        - Products
+      summary: Obtener un producto por ID
+      description: Devuelve los datos de un producto existente.
+      operationId: getProductById
+      responses:
+        '200':
+          description: Producto encontrado.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - payload
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - success
+                  payload:
+                    $ref: '#/components/schemas/Product'
+        '400':
+          description: Identificador inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Producto no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: error
+                code: PRODUCT_NOT_FOUND
+                message: Producto no encontrado
+        '500':
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags:
+        - Products
+      summary: Actualizar un producto
+      description: Permite modificar parcialmente los datos de un producto. Si se modifica el stock, se recalcula su estado.
+      operationId: updateProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProduct'
+      responses:
+        '200':
+          description: Producto actualizado correctamente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - payload
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - success
+                  payload:
+                    $ref: '#/components/schemas/Product'
+        '400':
+          description: Identificador o datos inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Producto no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: El código pertenece a otro producto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: El cuerpo de la solicitud supera el límite permitido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags:
+        - Products
+      summary: Eliminar un producto
+      description: Elimina un producto existente mediante su identificador.
+      operationId: deleteProduct
+      responses:
+        '200':
+          description: Producto eliminado correctamente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - message
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - success
+                  message:
+                    type: string
+                    example: "Producto eliminado"
+        '400':
+          description: Identificador inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Producto no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/products/{id}/shipping-cost:
+    get:
+      tags:
+        - Products
+      summary: Calcular el costo de envío
+      description: |
+        Calcula el costo de envío de un producto según el entorno.
+
+        - Desarrollo y testing: costo fijo de 10.
+        - Producción: 50 más el 1 por ciento del precio del producto.
+      operationId: getProductShippingCost
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador MongoDB del producto.
+          schema:
+            type: string
+            pattern: '^[a-fA-F0-9]{24}$'
+            example: "507f1f77bcf86cd799439011"
+      responses:
+        '200':
+          description: Costo de envío calculado correctamente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - payload
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - success
+                  payload:
+                    $ref: '#/components/schemas/ShippingCost'
+              examples:
+                development:
+                  summary: Desarrollo o testing
+                  value:
+                    status: success
+                    payload:
+                      product: "507f1f77bcf86cd799439011"
+                      declaredValue: 15000
+                      shippingCost: 10
+                production:
+                  summary: Producción
+                  value:
+                    status: success
+                    payload:
+                      product: "507f1f77bcf86cd799439011"
+                      declaredValue: 15000
+                      shippingCost: 200
+        '400':
+          description: Identificador inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Producto no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'

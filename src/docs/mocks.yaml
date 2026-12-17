@@ -4,11 +4,15 @@ paths:
       tags:
         - Mocks
       summary: Generar usuarios ficticios
-      description: >
-        Genera clientes ficticios sin guardarlos en MongoDB.
+      description: |-
+        Genera clientes ficticios mediante Faker.
+        No guarda los usuarios en MongoDB.
         Las contraseñas no se incluyen en la respuesta.
-        Solo está disponible en los entornos development y test.
-        En production devuelve un error 403.
+
+        La cantidad debe ser un entero entre 1 y 100.
+
+        Disponible únicamente en development y test.
+        En production devuelve HTTP 403.
       parameters:
         - in: query
           name: quantity
@@ -21,7 +25,7 @@ paths:
             default: 10
           example: 5
       responses:
-        '200':
+        "200":
           description: Usuarios ficticios generados correctamente.
           content:
             application/json:
@@ -31,48 +35,57 @@ paths:
                   status:
                     type: string
                     example: success
+                    enum:
+                      - success
                   payload:
                     type: array
                     items:
-                      $ref: '#/components/schemas/User'
-        '400':
+                      $ref: "#/components/schemas/User"
+                required:
+                  - status
+                  - payload
+        "400":
           description: Cantidad de mocks inválida.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: INVALID_MOCK_QUANTITY
                 message: La cantidad de mocks debe ser un número entero positivo
                 details: La cantidad debe ser un número entero entre 1 y 100
-        '403':
+        "403":
           description: Generación de mocks no permitida en producción.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: MOCKS_NOT_ALLOWED
                 message: La generación de datos solo está disponible en desarrollo y testing
-        '500':
+        "500":
           description: Error interno del servidor.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-
+                $ref: "#/components/schemas/ErrorResponse"
+      operationId: generateMockUsers
   /api/mocks/drivers:
     get:
       tags:
         - Mocks
       summary: Generar repartidores ficticios
-      description: >
-        Genera repartidores ficticios sin guardarlos en MongoDB.
+      description: |-
+        Genera repartidores ficticios mediante Faker.
+        No guarda los repartidores en MongoDB.
         Las contraseñas no se incluyen en la respuesta.
-        Solo está disponible en los entornos development y test.
-        En production devuelve un error 403.
+
+        La cantidad debe ser un entero entre 1 y 100.
+
+        Disponible únicamente en development y test.
+        En production devuelve HTTP 403.
       parameters:
         - in: query
           name: quantity
@@ -85,7 +98,7 @@ paths:
             default: 10
           example: 3
       responses:
-        '200':
+        "200":
           description: Repartidores ficticios generados correctamente.
           content:
             application/json:
@@ -95,53 +108,76 @@ paths:
                   status:
                     type: string
                     example: success
+                    enum:
+                      - success
                   payload:
                     type: array
                     items:
-                      $ref: '#/components/schemas/User'
-        '400':
+                      $ref: "#/components/schemas/User"
+                required:
+                  - status
+                  - payload
+        "400":
           description: Cantidad de mocks inválida.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: INVALID_MOCK_QUANTITY
                 message: La cantidad de mocks debe ser un número entero positivo
                 details: La cantidad debe ser un número entero entre 1 y 100
-        '403':
+        "403":
           description: Generación de mocks no permitida en producción.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: MOCKS_NOT_ALLOWED
                 message: La generación de datos solo está disponible en desarrollo y testing
-        '500':
+        "500":
           description: Error interno del servidor.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-
+                $ref: "#/components/schemas/ErrorResponse"
+      operationId: generateMockDrivers
   /api/mocks/generate:
     post:
       tags:
         - Mocks
       summary: Insertar datos de prueba en MongoDB
-      description: >
-        Genera y guarda clientes, repartidores, pedidos y entregas
-        relacionados entre sí.
-        Solo está disponible en los entornos development y test.
-        En production devuelve un error 403.
+      description: |-
+        Genera e inserta datos de prueba relacionados en MongoDB.
+
+        Crea clientes y repartidores con contraseñas
+        protegidas mediante bcrypt.
+
+        Genera pedidos y envíos asociados a los clientes.
+        Los repartidores se distribuyen entre los envíos.
+
+        Mantiene la vinculación entre pedidos y envíos,
+        la consistencia de sus estados y el historial de tracking.
+
+        Por defecto genera 5 clientes y 3 repartidores.
+        Cada cantidad debe ser un entero entre 1 y 100.
+
+        Si ocurre un error durante la inserción,
+        intenta eliminar los registros creados por la operación.
+        La compensación no constituye una transacción atómica.
+
+        Disponible únicamente en development y test.
+        En production devuelve HTTP 403.
       requestBody:
         required: false
-        description: >
+        description: |-
           Cantidades de clientes y repartidores a generar.
-          Si se omiten, se utilizan los valores predeterminados.
+          Los valores predeterminados se aplican cuando
+          las propiedades correspondientes se omiten.
+          Los valores null no son válidos.
         content:
           application/json:
             schema:
@@ -163,7 +199,7 @@ paths:
               customers: 5
               drivers: 3
       responses:
-        '201':
+        "201":
           description: Datos de prueba insertados correctamente.
           content:
             application/json:
@@ -173,6 +209,8 @@ paths:
                   status:
                     type: string
                     example: success
+                    enum:
+                      - success
                   message:
                     type: string
                     example: Datos de prueba generados correctamente
@@ -182,21 +220,34 @@ paths:
                       customers:
                         type: integer
                         example: 5
+                        minimum: 0
                       drivers:
                         type: integer
                         example: 3
+                        minimum: 0
                       orders:
                         type: integer
                         example: 5
+                        minimum: 0
                       deliveries:
                         type: integer
                         example: 5
-        '400':
+                        minimum: 0
+                    required:
+                      - customers
+                      - drivers
+                      - orders
+                      - deliveries
+                required:
+                  - status
+                  - message
+                  - payload
+        "400":
           description: Body inválido o cantidad de mocks fuera del rango permitido.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               examples:
                 cantidadInvalida:
                   summary: Cantidad inválida
@@ -211,32 +262,32 @@ paths:
                     status: error
                     code: INVALID_DATA
                     message: Los datos proporcionados no son válidos
-        '403':
+        "403":
           description: Generación de mocks no permitida en producción.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: MOCKS_NOT_ALLOWED
                 message: La generación de datos solo está disponible en desarrollo y testing
-        '413':
+        "413":
           description: El cuerpo de la solicitud supera los 100 KiB.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: PAYLOAD_TOO_LARGE
                 message: El cuerpo de la solicitud supera el tamaño máximo permitido
-        '500':
+        "500":
           description: Error durante la inserción o error interno del servidor.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               examples:
                 databaseError:
                   summary: Error de base de datos
@@ -250,3 +301,4 @@ paths:
                     status: error
                     code: INTERNAL_ERROR
                     message: Error interno del servidor
+      operationId: generateMockData

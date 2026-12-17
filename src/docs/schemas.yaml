@@ -56,11 +56,10 @@ components:
 
     User:
       type: object
-      description: Usuario registrado en ShipNow.
+      description: Usuario registrado en ShipNow. La contraseña nunca se incluye en las respuestas.
       properties:
         _id:
           type: string
-          description: Identificador de MongoDB.
           example: "507f1f77bcf86cd799439011"
         firstName:
           type: string
@@ -72,17 +71,16 @@ components:
           type: string
           format: email
           example: "juan@example.com"
-        password:
-          type: string
-          writeOnly: true
-          description: Contraseña requerida para crear el usuario.
         role:
           type: string
-          description: Rol del usuario.
+          enum:
+            - admin
+            - customer
+            - driver
+            - store
           example: "customer"
         documents:
           type: array
-          description: Metadatos de los documentos asociados al usuario.
           items:
             $ref: '#/components/schemas/FileMetadata'
         createdAt:
@@ -94,6 +92,7 @@ components:
 
     CreateUser:
       type: object
+      additionalProperties: false
       required:
         - firstName
         - lastName
@@ -102,9 +101,11 @@ components:
       properties:
         firstName:
           type: string
+          minLength: 1
           example: "Juan"
         lastName:
           type: string
+          minLength: 1
           example: "Pérez"
         email:
           type: string
@@ -113,11 +114,18 @@ components:
         password:
           type: string
           format: password
+          writeOnly: true
+          minLength: 1
+          description: Contraseña no vacía de hasta 72 bytes UTF-8. Se almacena mediante bcrypt.
           example: "ClaveSegura123"
         role:
           type: string
-          description: No se permite crear administradores directamente.
-          example: "customer"
+          enum:
+            - customer
+            - driver
+            - store
+          default: "customer"
+          description: No se permite crear administradores desde este endpoint.
 
     UploadUserDocument:
       type: object
@@ -162,12 +170,60 @@ components:
 
     ErrorResponse:
       type: object
+      additionalProperties: false
+      required:
+        - status
+        - code
+        - message
       properties:
         status:
           type: string
+          enum:
+            - error
           example: "error"
         code:
           type: string
+          enum:
+            - USER_NOT_FOUND
+            - USER_ALREADY_EXISTS
+            - INVALID_USER_DATA
+            - ADMIN_CREATION_FORBIDDEN
+            - PRODUCT_NOT_FOUND
+            - PRODUCT_ALREADY_EXISTS
+            - INVALID_PRODUCT_DATA
+            - INVALID_PRODUCT_PRICE
+            - ORDER_NOT_FOUND
+            - DELIVERY_NOT_FOUND
+            - INVALID_ORDER_STATUS
+            - INVALID_DELIVERY_DATA
+            - INVALID_DELIVERY_STATUS
+            - INVALID_DELIVERY_TRANSITION
+            - DELIVERY_ALREADY_EXISTS
+            - INVALID_DRIVER
+            - DRIVER_REQUIRED
+            - TRACKING_NOT_FOUND
+            - DELIVERY_DELETE_FORBIDDEN
+            - ORDER_NOT_AVAILABLE
+            - DELIVERY_STATE_CONFLICT
+            - INVALID_MOCK_QUANTITY
+            - MOCKS_NOT_ALLOWED
+            - LOGGER_NOT_ALLOWED
+            - PAYLOAD_TOO_LARGE
+            - FILE_REQUIRED
+            - INVALID_FILE_TYPE
+            - FILE_TOO_LARGE
+            - INVALID_FILE_FIELD
+            - INVALID_DOCUMENT_TYPE
+            - FILE_UPLOAD_ERROR
+            - UPLOAD_BUSY
+            - INVALID_MULTIPART_DATA
+            - PROOF_ALREADY_EXISTS
+            - INVALID_ID
+            - INVALID_DATA
+            - DUPLICATE_RECORD
+            - DATABASE_ERROR
+            - ROUTE_NOT_FOUND
+            - INTERNAL_ERROR
           example: "USER_NOT_FOUND"
         message:
           type: string
@@ -178,13 +234,19 @@ components:
     OrderItem:
       type: object
       description: Producto incluido en un pedido.
+      required:
+        - name
+        - quantity
+        - price
       properties:
         name:
           type: string
+          minLength: 1
           example: "Remera personalizada"
         quantity:
           type: integer
           minimum: 1
+          maximum: 9007199254740991
           example: 2
         price:
           type: number
@@ -244,11 +306,22 @@ components:
             - normal
             - high
           example: "normal"
+
         delivery:
           type: object
           nullable: true
           description: Entrega asociada al pedido, cuando existe.
           properties:
+            trackingCode:
+              type: string
+              readOnly: true
+              description: Codigo unico de seguimiento.
+            trackingHistory:
+              type: array
+              readOnly: true
+              description: Historial de estados del envio.
+              items:
+                $ref: '#/components/schemas/TrackingEvent'
             _id:
               type: string
             order:
@@ -284,6 +357,16 @@ components:
       type: object
       description: Entrega registrada en ShipNow.
       properties:
+        trackingCode:
+          type: string
+          readOnly: true
+          description: Codigo unico de seguimiento.
+        trackingHistory:
+          type: array
+          readOnly: true
+          description: Historial de estados del envio.
+          items:
+            $ref: '#/components/schemas/TrackingEvent'
         _id:
           type: string
           example: "507f191e810c19729de860ea"
@@ -451,3 +534,290 @@ components:
             - disconnecting
             - unknown
           example: "connected"
+    Product:
+      type: object
+      description: Producto registrado en ShipNow.
+      properties:
+        _id:
+          type: string
+          example: "507f1f77bcf86cd799439011"
+        title:
+          type: string
+          example: "Remera personalizada"
+        description:
+          type: string
+          example: "Remera de algodón"
+        code:
+          type: string
+          example: "REM-001"
+        price:
+          type: number
+          minimum: 0
+          example: 15000
+        stock:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          example: 20
+        category:
+          type: string
+          example: "indumentaria"
+        status:
+          type: string
+          enum:
+            - available
+            - out_of_stock
+          example: "available"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateProduct:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - code
+        - price
+      properties:
+        title:
+          type: string
+          minLength: 1
+          example: "Remera personalizada"
+        description:
+          type: string
+          default: ""
+          example: "Remera de algodón"
+        code:
+          type: string
+          minLength: 1
+          description: Código único del producto.
+          example: "REM-001"
+        price:
+          type: number
+          minimum: 0
+          example: 15000
+        stock:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          default: 0
+          example: 20
+        category:
+          type: string
+          minLength: 1
+          default: "general"
+          example: "indumentaria"
+        status:
+          type: string
+          enum:
+            - available
+            - out_of_stock
+          description: Si se proporciona, se valida, pero el estado final se calcula automáticamente según el stock.
+          example: "available"
+
+    UpdateProduct:
+      type: object
+      additionalProperties: false
+      description: Actualización parcial de los datos del producto.
+      properties:
+        title:
+          type: string
+          minLength: 1
+          example: "Remera premium"
+        description:
+          type: string
+          example: "Remera de algodón premium"
+        code:
+          type: string
+          minLength: 1
+          example: "REM-002"
+        price:
+          type: number
+          minimum: 0
+          example: 18000
+        stock:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Al modificar el stock se recalcula automáticamente el estado.
+          example: 30
+        category:
+          type: string
+          minLength: 1
+          example: "indumentaria"
+        status:
+          type: string
+          enum:
+            - available
+            - out_of_stock
+          description: Si no se modifica el stock, permite cambiar el estado. No se permite habilitar un producto sin stock.
+          example: "available"
+
+    ShippingCost:
+      type: object
+      required:
+        - product
+        - declaredValue
+        - shippingCost
+      properties:
+        product:
+          type: string
+          description: Identificador del producto.
+          example: "507f1f77bcf86cd799439011"
+        declaredValue:
+          type: number
+          minimum: 0
+          description: Precio del producto utilizado como valor declarado.
+          example: 15000
+        shippingCost:
+          type: number
+          minimum: 0
+          description: En producción se calcula como 50 más el 1 por ciento del precio. En desarrollo y testing es 10.
+          example: 200
+
+    UpdateUser:
+      type: object
+      additionalProperties: false
+      description: Actualización parcial de un usuario existente.
+      properties:
+        firstName:
+          type: string
+          example: "Juan"
+        lastName:
+          type: string
+          example: "Pérez"
+        email:
+          type: string
+          format: email
+          example: "juan@example.com"
+        password:
+          type: string
+          format: password
+          writeOnly: true
+          description: Contraseña opcional, no vacía y de hasta 72 bytes UTF-8. Se almacena mediante bcrypt.
+          example: "NuevaClave123"
+        role:
+          type: string
+          enum:
+            - customer
+            - driver
+            - store
+          description: No se permite asignar el rol admin.
+          example: "customer"
+
+    TrackingEvent:
+      type: object
+      description: Evento registrado en el historial de seguimiento.
+      required:
+        - status
+        - timestamp
+      properties:
+        status:
+          type: string
+          enum:
+            - pending
+            - assigned
+            - in_transit
+            - delivered
+          example: "in_transit"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2026-12-17T13:00:00.000Z"
+        description:
+          type: string
+          maxLength: 500
+          example: "Envio en camino"
+
+    TrackingResponse:
+      type: object
+      description: Información de seguimiento sin datos personales del cliente ni del conductor.
+      properties:
+        trackingCode:
+          type: string
+          example: "SN-550E8400-E29B-41D4-A716-446655440000"
+        status:
+          type: string
+          enum:
+            - pending
+            - assigned
+            - in_transit
+            - delivered
+          example: "in_transit"
+        trackingHistory:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrackingEvent'
+        createdAt:
+          type: string
+          format: date-time
+        assignedAt:
+          type: string
+          format: date-time
+          nullable: true
+        deliveredAt:
+          type: string
+          format: date-time
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateDelivery:
+      type: object
+      additionalProperties: false
+      required:
+        - order
+      properties:
+        order:
+          type: string
+          description: Identificador de un pedido disponible para generar un envío.
+          example: "507f1f77bcf86cd799439011"
+        priority:
+          type: string
+          enum:
+            - low
+            - normal
+            - high
+          default: "normal"
+
+    UpdateDelivery:
+      type: object
+      additionalProperties: false
+      required:
+        - priority
+      properties:
+        priority:
+          type: string
+          enum:
+            - low
+            - normal
+            - high
+          example: "high"
+
+    AssignDriver:
+      type: object
+      required:
+        - driver
+      properties:
+        driver:
+          type: string
+          description: Identificador de un usuario existente con rol driver.
+          example: "507f1f77bcf86cd799439012"
+
+    UpdateDeliveryStatus:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - in_transit
+            - delivered
+          description: El estado debe respetar las transiciones permitidas. La asignación del conductor se realiza desde su endpoint específico.
+          example: "in_transit"

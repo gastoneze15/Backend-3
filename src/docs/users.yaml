@@ -90,7 +90,12 @@ paths:
       tags:
         - Users
       summary: Crear un usuario
-      description: Registra un usuario nuevo. No permite crear administradores directamente.
+      description: |
+        Registra un usuario nuevo.
+        Solo permite los roles customer, driver y store.
+        La contraseña se almacena mediante hashing con bcrypt.
+        No se devuelve la contraseña en la respuesta.
+        La contraseña no puede superar los 72 bytes en UTF-8.
       requestBody:
         required: true
         content:
@@ -163,6 +168,7 @@ paths:
         description: Identificador de MongoDB del usuario.
         schema:
           type: string
+          pattern: '^[a-fA-F0-9]{24}$'
         example: "507f1f77bcf86cd799439011"
 
     get:
@@ -204,26 +210,17 @@ paths:
       tags:
         - Users
       summary: Actualizar un usuario
+      description: |
+        Permite actualizar parcialmente los datos del usuario.
+        No permite asignar el rol admin.
+        Si se proporciona una nueva contraseña, se almacena mediante hashing.
+        Si no se proporciona, se conserva la contraseña existente.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              description: Campos del usuario que se desean actualizar.
-              properties:
-                firstName:
-                  type: string
-                lastName:
-                  type: string
-                email:
-                  type: string
-                  format: email
-                password:
-                  type: string
-                  format: password
-                role:
-                  type: string
+              $ref: '#/components/schemas/UpdateUser'
       responses:
         '200':
           description: Usuario actualizado correctamente.
@@ -244,6 +241,12 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: Usuario no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: El email pertenece a otro usuario.
           content:
             application/json:
               schema:
@@ -321,6 +324,13 @@ paths:
 
         Tamaño máximo permitido: 5 MiB (5242880 bytes).
 
+        Se valida la extensión, el tipo MIME y la firma binaria.
+        El nombre de almacenamiento se genera mediante UUID.
+
+        Se permiten hasta 10 cargas simultáneas por proceso.
+        El límite es compartido entre documentos y comprobantes.
+        Si se alcanza el límite, se devuelve HTTP 503.
+
         El archivo se almacena físicamente en la carpeta correspondiente:
         - uploads/documents para documentos de usuario.
         - uploads/licenses para licencias de conducir.
@@ -336,6 +346,7 @@ paths:
           description: Identificador de MongoDB del usuario.
           schema:
             type: string
+            pattern: '^[a-fA-F0-9]{24}$'
           example: "507f1f77bcf86cd799439011"
 
       requestBody:
@@ -472,4 +483,15 @@ paths:
                     status: error
                     code: INTERNAL_ERROR
                     message: Error interno del servidor
+
+        '503':
+          description: Límite de cargas simultáneas alcanzado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: error
+                code: UPLOAD_BUSY
+                message: Servicio de carga temporalmente ocupado
 

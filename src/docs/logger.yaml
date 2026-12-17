@@ -1,32 +1,43 @@
-
 paths:
   /api/logger/test:
     get:
       tags:
         - Logger
       summary: Probar los niveles de logging
-      description: >
-        Endpoint de diagnóstico para validar el funcionamiento
-        de Winston. Genera mensajes en los niveles debug, http,
-        info, warning, error y fatal.
+      description: |-
+        Endpoint de diagnóstico para validar Winston.
+        Emite mensajes de prueba en seis niveles personalizados.
 
-        Es una herramienta de validación técnica y no forma
-        parte de las funcionalidades de negocio de ShipNow.
+        Niveles ordenados por severidad:
+        - fatal: 0
+        - error: 1
+        - warning: 2
+        - info: 3
+        - http: 4
+        - debug: 5
 
-        Solo está disponible en los entornos development y test.
-        En production devuelve un error 403.
-
-        El nivel de logging se configura mediante la variable
-        de entorno LOG_LEVEL.
-
-        Los niveles permitidos son fatal, error, warning,
-        info, http y debug.
-
+        El nivel se configura mediante LOG_LEVEL.
         Por defecto se utiliza debug en development
         e info en test y production.
 
+        Los mensajes fatal y error se registran en error.log.
+        combined.log registra los niveles habilitados
+        según la configuración de LOG_LEVEL.
+
+        Los archivos utilizan rotación por tamaño,
+        con un máximo configurado de 10 MiB por archivo
+        y hasta 5 archivos por transporte.
+
+        La salida por consola solo se habilita en development.
+
+        La persistencia de cada mensaje depende del nivel
+        configurado y del transporte correspondiente.
+
+        Este endpoint es exclusivamente de diagnóstico.
+        Disponible únicamente en development y test.
+        En production devuelve HTTP 403.
       responses:
-        '200':
+        "200":
           description: Prueba de logging ejecutada correctamente.
           content:
             application/json:
@@ -36,6 +47,8 @@ paths:
                   status:
                     type: string
                     example: success
+                    enum:
+                      - success
                   message:
                     type: string
                     example: Prueba de logging ejecutada correctamente
@@ -43,6 +56,13 @@ paths:
                     type: array
                     items:
                       type: string
+                      enum:
+                        - fatal
+                        - error
+                        - warning
+                        - info
+                        - http
+                        - debug
                     example:
                       - debug
                       - http
@@ -50,25 +70,28 @@ paths:
                       - warning
                       - error
                       - fatal
-
-        '403':
+                required:
+                  - status
+                  - message
+                  - levels
+        "403":
           description: Endpoint no disponible fuera de desarrollo y testing.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: LOGGER_NOT_ALLOWED
                 message: La prueba de logging solo está disponible en desarrollo y testing
-
-        '500':
+        "500":
           description: Error interno del servidor.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: INTERNAL_ERROR
                 message: Error interno del servidor
+      operationId: testLogger

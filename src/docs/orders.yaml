@@ -11,7 +11,6 @@ paths:
         Permite filtrar los pedidos por estado.
         Por defecto devuelve 10 registros por página.
         El límite máximo permitido es de 100 registros.
-
       parameters:
         - in: query
           name: page
@@ -22,7 +21,6 @@ paths:
             minimum: 1
             default: 1
           example: 1
-
         - in: query
           name: limit
           required: false
@@ -33,7 +31,6 @@ paths:
             maximum: 100
             default: 10
           example: 10
-
         - in: query
           name: status
           required: false
@@ -48,9 +45,8 @@ paths:
               - delivered
               - cancelled
           example: created
-
       responses:
-        '200':
+        "200":
           description: Pedidos obtenidos correctamente.
           content:
             application/json:
@@ -67,16 +63,15 @@ paths:
                   payload:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Order'
+                      $ref: "#/components/schemas/Order"
                   pagination:
-                    $ref: '#/components/schemas/Pagination'
-
-        '400':
+                    $ref: "#/components/schemas/Pagination"
+        "400":
           description: Parámetros de paginación o estado inválidos.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               examples:
                 invalidPagination:
                   summary: Parámetros de paginación inválidos
@@ -90,18 +85,22 @@ paths:
                     status: error
                     code: INVALID_ORDER_STATUS
                     message: El estado del pedido no es válido
-
-        '500':
+        "500":
           description: Error interno del servidor.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
     post:
       tags:
         - Orders
       summary: Crear un nuevo pedido
-      description: Crea un pedido para un cliente existente y calcula automáticamente el total de sus productos.
+      description: |-
+        Crea un pedido para un usuario existente con rol customer.
+        Requiere al menos un producto y una dirección de entrega.
+        Las cantidades deben ser enteros positivos seguros.
+        Los precios deben ser números finitos no negativos.
+        El total se calcula automáticamente a partir de los items.
       requestBody:
         required: true
         content:
@@ -115,34 +114,21 @@ paths:
               properties:
                 customer:
                   type: string
-                  description: ID del cliente en MongoDB.
-                  example: "507f1f77bcf86cd799439011"
+                  description: ID de un usuario con rol customer.
+                  example: 507f1f77bcf86cd799439011
+                  pattern: ^[a-fA-F0-9]{24}$
                 items:
                   type: array
                   minItems: 1
                   items:
-                    type: object
-                    required:
-                      - name
-                      - quantity
-                      - price
-                    properties:
-                      name:
-                        type: string
-                        example: Producto de prueba
-                      quantity:
-                        type: integer
-                        minimum: 1
-                        example: 2
-                      price:
-                        type: number
-                        minimum: 0
-                        example: 1500
+                    $ref: "#/components/schemas/OrderItem"
                 deliveryAddress:
                   type: string
                   example: Av. Corrientes 1234
+                  minLength: 1
+                  description: Dirección de entrega no vacía.
       responses:
-        '201':
+        "201":
           description: Pedido creado correctamente.
           content:
             application/json:
@@ -153,35 +139,34 @@ paths:
                     type: string
                     example: success
                   payload:
-                    $ref: '#/components/schemas/Order'
-        '400':
+                    $ref: "#/components/schemas/Order"
+        "400":
           description: Datos del pedido inválidos.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: INVALID_DATA
                 message: Los datos proporcionados no son válidos
-        '413':
+        "413":
           description: El cuerpo de la solicitud supera los 100 KiB.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: PAYLOAD_TOO_LARGE
                 message: El cuerpo de la solicitud supera el tamaño máximo permitido
-        '500':
+        "500":
           description: Error interno del servidor.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-
-  /api/orders/{id}:
+                $ref: "#/components/schemas/ErrorResponse"
+  "/api/orders/{id}":
     get:
       tags:
         - Orders
@@ -194,9 +179,10 @@ paths:
           description: Identificador del pedido.
           schema:
             type: string
-          example: "507f1f77bcf86cd799439011"
+            pattern: ^[a-fA-F0-9]{24}$
+          example: 507f1f77bcf86cd799439011
       responses:
-        '200':
+        "200":
           description: Pedido encontrado correctamente.
           content:
             application/json:
@@ -207,40 +193,47 @@ paths:
                     type: string
                     example: success
                   payload:
-                    $ref: '#/components/schemas/Order'
-        '400':
+                    $ref: "#/components/schemas/Order"
+        "400":
           description: El identificador proporcionado no es válido.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: INVALID_ID
                 message: El identificador proporcionado no es válido
-        '404':
+        "404":
           description: No se encontró un pedido con ese ID.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: ORDER_NOT_FOUND
                 message: Pedido no encontrado
-        '500':
+        "500":
           description: Error interno del servidor.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-
-  /api/orders/{id}/status:
+                $ref: "#/components/schemas/ErrorResponse"
+  "/api/orders/{id}/status":
     patch:
       tags:
         - Orders
       summary: Actualizar el estado de un pedido
-      description: Actualiza el estado de un pedido existente utilizando uno de los estados permitidos.
+      description: |-
+        Actualiza el estado de un pedido existente sin envío asociado.
+
+        Si el pedido tiene un envío asociado, su estado debe
+        actualizarse mediante las operaciones del envío.
+
+        Los estados se sincronizan durante las operaciones logísticas.
+
+        Un conflicto devuelve HTTP 409.
       parameters:
         - in: path
           name: id
@@ -248,7 +241,8 @@ paths:
           description: Identificador del pedido.
           schema:
             type: string
-          example: "507f1f77bcf86cd799439011"
+            pattern: ^[a-fA-F0-9]{24}$
+          example: 507f1f77bcf86cd799439011
       requestBody:
         required: true
         content:
@@ -270,7 +264,7 @@ paths:
                     - cancelled
                   example: assigned
       responses:
-        '200':
+        "200":
           description: Estado actualizado correctamente.
           content:
             application/json:
@@ -281,13 +275,13 @@ paths:
                     type: string
                     example: success
                   payload:
-                    $ref: '#/components/schemas/Order'
-        '400':
+                    $ref: "#/components/schemas/Order"
+        "400":
           description: ID o estado inválido.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               examples:
                 invalidId:
                   summary: ID inválido
@@ -301,29 +295,39 @@ paths:
                     status: error
                     code: INVALID_ORDER_STATUS
                     message: El estado del pedido no es válido
-        '404':
+        "404":
           description: Pedido no encontrado.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: ORDER_NOT_FOUND
                 message: Pedido no encontrado
-        '413':
+        "409":
+          description: Conflicto con el envío asociado o el estado actual del pedido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                status: error
+                code: DELIVERY_STATE_CONFLICT
+                message: Conflicto entre el pedido y el envío
+        "413":
           description: El cuerpo de la solicitud supera los 100 KiB.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: error
                 code: PAYLOAD_TOO_LARGE
                 message: El cuerpo de la solicitud supera el tamaño máximo permitido
-        '500':
+        "500":
           description: Error interno del servidor.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
