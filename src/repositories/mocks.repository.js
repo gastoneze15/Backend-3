@@ -70,7 +70,7 @@ class MocksRepository {
                 }
             },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true
             }
         ).lean();

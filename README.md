@@ -118,8 +118,6 @@ Requisitos: Node.js 22, npm, Git y MongoDB local en funcionamiento. Los comandos
 ```bash
 git clone https://github.com/gastoneze15/Backend-3.git
 cd Backend-3
-# Mientras la entrega final permanezca en esta rama:
-git checkout proyecto-final
 npm ci --include=dev
 cp .env.example .env
 ```
@@ -213,7 +211,7 @@ Base: `/api`. Los identificadores `:id` son ObjectId de MongoDB. Los códigos in
 | PATCH | /api/deliveries/:id/driver | Asignar conductor | 200 |
 | PATCH | /api/deliveries/:id/status | Avanzar estado | 200 |
 | DELETE | /api/deliveries/:id | Eliminar entrega pendiente elegible | 200 |
-| GET | /api/deliveries/tracking/:trackingCode | Consultar seguimiento | 200 |
+| GET | /api/deliveries/tracking/:code | Consultar seguimiento | 200 |
 | POST | /api/deliveries/:id/proof | Cargar comprobante | 201 |
 | GET | /api/mocks/users | Generar clientes en memoria | 200 |
 | GET | /api/mocks/drivers | Generar conductores en memoria | 200 |
@@ -608,7 +606,7 @@ No versionar `.env`, `.env.test`, `node_modules/`, `logs/`, `logs-test/`, `uploa
 | 8 | Paginación, entornos y Docker |
 | Proyecto final | Hashing, productos, ciclo logístico, tracking, logs, concurrencia, disponibilidad, Compose y documentación integral |
 
-La suite evolucionó de 116 pruebas al finalizar el módulo 8 a 301 pruebas aprobadas en la versión final validada hasta el 17/12/2026. La revisión final de contratos y dependencias se realiza antes de la entrega definitiva.
+La suite evolucionó de 116 pruebas al finalizar el módulo 8 a 301 pruebas aprobadas en la versión final validada hasta el 17/12/2026. La auditoría final confirmó 30 operaciones documentadas, 301 pruebas aprobadas en dos ejecuciones consecutivas, cero vulnerabilidades detectadas por npm audit y el funcionamiento de la API y MongoDB mediante Docker Compose.
 
 ## Autor
 

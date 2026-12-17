@@ -43,7 +43,7 @@ class ProductRepository {
             id,
             updatedProduct,
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true
             }
         );

@@ -85,6 +85,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+      operationId: getUsers
 
     post:
       tags:
@@ -159,8 +160,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+      operationId: createUser
 
-  /api/users/{id}:
+  "/api/users/{id}":
     parameters:
       - in: path
         name: id
@@ -205,6 +207,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+      operationId: getUserById
 
     put:
       tags:
@@ -267,6 +270,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+      operationId: updateUser
 
     delete:
       tags:
@@ -302,8 +306,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+      operationId: deleteUser
 
-  /api/users/{id}/documents:
+  "/api/users/{id}/documents":
     post:
       tags:
         - Users
@@ -494,4 +499,4 @@ paths:
                 status: error
                 code: UPLOAD_BUSY
                 message: Servicio de carga temporalmente ocupado
-
+      operationId: uploadUserDocument

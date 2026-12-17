@@ -69,7 +69,7 @@ class UsersRepository {
             id,
             updatedUser,
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true
             }
         );
@@ -90,7 +90,7 @@ class UsersRepository {
                 }
             },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true
             }
         ).select('-password');

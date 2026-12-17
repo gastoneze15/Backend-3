@@ -79,7 +79,7 @@ class DeliveryRepository {
                 $set: updatedData
             },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true
             }
         )
@@ -110,7 +110,7 @@ class DeliveryRepository {
                 }
             },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true
             }
         )
@@ -143,7 +143,7 @@ class DeliveryRepository {
                 }
             },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true
             }
         )

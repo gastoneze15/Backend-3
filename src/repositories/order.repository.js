@@ -69,7 +69,7 @@ class OrderRepository {
                 }
             },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true
             }
         );
@@ -96,7 +96,7 @@ class OrderRepository {
                 }
             },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true
             }
         ).lean();
@@ -117,7 +117,7 @@ class OrderRepository {
                 }
             },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true
             }
         ).lean();
@@ -143,7 +143,7 @@ class OrderRepository {
                 }
             },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true
             }
         ).lean();

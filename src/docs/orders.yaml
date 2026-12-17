@@ -91,6 +91,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: getOrders
     post:
       tags:
         - Orders
@@ -166,6 +167,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: createOrder
   "/api/orders/{id}":
     get:
       tags:
@@ -220,6 +222,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: getOrderById
   "/api/orders/{id}/status":
     patch:
       tags:
@@ -331,3 +334,4 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: updateOrderStatus
